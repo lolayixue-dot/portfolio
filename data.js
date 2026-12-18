@@ -1,0 +1,43 @@
+/* ============================================================
+   DATOS DEL PORTFOLIO — edita aquí proyectos, textos y contacto
+   - La portada es la imagen 1 de cada carpeta (assets/proyectos/<slug>/1.webp)
+   - El resto de imágenes se usan en el hover y en la página del proyecto.
+   - Para añadir/quitar fotos: edita la lista `imgs` (src, ancho, alto).
+   - desc: null  -> se muestra "Descripción pendiente" (texto por aprobar).
+   - gallery: 'masonry' (dos columnas) | [2,1,3...] (imágenes por fila, editorial)
+   ============================================================ */
+const CONTACT = { email: '', instagram: '' };   // p. ej. 'hola@tudominio.com' y 'https://instagram.com/usuario'
+const CATS = { fotografia: 'Fotografía', diseno: 'Diseño', ilustracion: 'Ilustración' };
+const IMG = (slug, list) => list.map((d, i) => ({ src: `assets/proyectos/${slug}/${i + 1}.webp`, w: d[0], h: d[1] }));
+const PROJECTS = [
+  { slug: 'foto-fija', title: "Foto fija", cat: 'fotografia', home: false, desc: "Realicé fotografías en un spot publicitario de Healthy Poke durante mis prácticas en El Destino Producciones",
+    gallery: "masonry", imgs: IMG('foto-fija', [[1900,1266],[1900,1266],[1900,1266],[1266,1900],[1900,1266]]) },
+  { slug: 'conciertos', title: "Conciertos", cat: 'fotografia', home: true, desc: null,
+    gallery: [1, 2, 1], imgs: IMG('conciertos', [[1900,1267],[1267,1900],[1900,1267],[1900,1267]]) },
+  { slug: 'carrousel-analogico', title: "Carrousel analógico", cat: 'fotografia', home: false, desc: null,
+    gallery: [2, 1], imgs: IMG('carrousel-analogico', [[1818,1228],[1900,1267],[1600,1200]]) },
+  { slug: 'bodegon', title: "Bodegón", cat: 'fotografia', home: true, desc: null,
+    gallery: [1], imgs: IMG('bodegon', [[1900,1267]]) },
+  { slug: 'festival-cine', title: "Festival de Cine Independiente", cat: 'diseno', home: true, desc: null,
+    gallery: [1, 2, 1], imgs: IMG('festival-cine', [[1900,1425],[1900,1425],[1900,1267],[1900,1425]]) },
+  { slug: 'flexible-visual-system', title: "Flexible Visual System", cat: 'diseno', home: false, desc: null,
+    gallery: [1, 2], imgs: IMG('flexible-visual-system', [[1900,1425],[1900,1267],[1900,1267]]) },
+  { slug: 'infografia', title: "Infografía", cat: 'diseno', home: true, desc: null,
+    gallery: [1], imgs: IMG('infografia', [[1900,1344]]) },
+  { slug: 'editorial-fotografica', title: "Editorial fotográfica", cat: 'diseno', home: true, desc: null,
+    gallery: [2, 2, 2], imgs: IMG('editorial-fotografica', [[1344,1900],[1344,1900],[1344,1900],[1344,1900],[1344,1900],[1344,1900]]) },
+  { slug: 'fanzine', title: "Fanzine", cat: 'diseno', home: true, desc: null,
+    gallery: [2], imgs: IMG('fanzine', [[1339,1900],[839,595]]) },
+  { slug: 'cartel-social', title: "Cartel social", cat: 'diseno', home: true, desc: null,
+    gallery: "masonry", imgs: IMG('cartel-social', [[842,1191]]) },
+  { slug: 'canal-digital', title: "Canal Digital", cat: 'diseno', home: false, desc: null,
+    gallery: [1, 1, 2], imgs: IMG('canal-digital', [[1900,964],[1900,636],[1900,1894],[1900,1267]]),
+    videos: ['assets/proyectos/canal-digital/video/1.mp4','assets/proyectos/canal-digital/video/2.mp4','assets/proyectos/canal-digital/video/3.mp4'] },
+  { slug: 'branding', title: "Branding", cat: 'diseno', home: false, desc: null,
+    gallery: [3, 3], imgs: IMG('branding', [[1344,1900],[1344,1900],[1344,1900],[1344,1900],[989,1900],[1900,1069]]) },
+  { slug: 'carteles-teatro', title: "Carteles Teatro", cat: 'diseno', home: false, desc: null,
+    gallery: [3], imgs: IMG('carteles-teatro', [[1330,1900],[1330,1900],[1330,1900]]) }
+];
+
+// Orden de los destacados en la homepage (pensado para equilibrar las dos columnas)
+const HOME_ORDER = ['festival-cine','editorial-fotografica','bodegon','conciertos','infografia','fanzine','cartel-social'];
