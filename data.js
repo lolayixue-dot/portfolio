@@ -5,6 +5,9 @@
    - Para añadir/quitar fotos: edita la lista `imgs` (src, ancho, alto).
    - desc: null  -> se muestra "Descripción pendiente" (texto por aprobar).
    - gallery: 'masonry' (dos columnas) | [2,1,3...] (imágenes por fila, editorial)
+   - also: ['ilustracion'] -> el proyecto aparece también en esa categoría
+   - cover: n -> usa la imagen n como miniatura (por defecto la 1)
+   - noHover: true -> la miniatura no cambia de foto al pasar el ratón
    ============================================================ */
 const CONTACT = { email: '', instagram: '' };   // p. ej. 'hola@tudominio.com' y 'https://instagram.com/usuario'
 const CATS = { fotografia: 'Fotografía', diseno: 'Diseño', ilustracion: 'Ilustración' };
@@ -26,18 +29,25 @@ const PROJECTS = [
     gallery: [1], imgs: IMG('infografia', [[1900,1344]]) },
   { slug: 'editorial-fotografica', title: "Editorial fotográfica", cat: 'diseno', home: true, desc: null,
     gallery: [2, 2, 2], imgs: IMG('editorial-fotografica', [[1344,1900],[1344,1900],[1344,1900],[1344,1900],[1344,1900],[1344,1900]]) },
-  { slug: 'fanzine', title: "Fanzine", cat: 'diseno', home: true, desc: null,
+  { slug: 'fanzine', title: "Fanzine", cat: 'diseno', also: ['ilustracion'], noHover: true, home: true, desc: null,
     gallery: [2], imgs: IMG('fanzine', [[1339,1900],[839,595]]) },
   { slug: 'cartel-social', title: "Cartel social", cat: 'diseno', home: true, desc: null,
     gallery: "masonry", imgs: IMG('cartel-social', [[842,1191]]) },
-  { slug: 'canal-digital', title: "Canal Digital", cat: 'diseno', home: false, desc: null,
+  { slug: 'canal-digital', title: "Canal Digital", cat: 'diseno', noHover: true, home: false, desc: null,
     gallery: [1, 1, 2], imgs: IMG('canal-digital', [[1900,964],[1900,636],[1900,1894],[1900,1267]]),
     videos: ['assets/proyectos/canal-digital/video/1.mp4','assets/proyectos/canal-digital/video/2.mp4','assets/proyectos/canal-digital/video/3.mp4'] },
-  { slug: 'branding', title: "Branding", cat: 'diseno', home: false, desc: null,
+  { slug: 'branding', title: "Branding", cat: 'diseno', cover: 6, noHover: true, home: false, desc: null,
     gallery: [3, 3], imgs: IMG('branding', [[1344,1900],[1344,1900],[1344,1900],[1344,1900],[989,1900],[1900,1069]]) },
-  { slug: 'carteles-teatro', title: "Carteles Teatro", cat: 'diseno', home: false, desc: null,
-    gallery: [3], imgs: IMG('carteles-teatro', [[1330,1900],[1330,1900],[1330,1900]]) }
+  { slug: 'carteles-teatro', title: "Carteles Teatro", cat: 'diseno', also: ['ilustracion'], home: false, desc: null,
+    gallery: [3], imgs: IMG('carteles-teatro', [[1330,1900],[1330,1900],[1330,1900]]) },
+  { slug: 'karavana', title: "Karavana", cat: 'ilustracion', home: false, desc: null,
+    gallery: [1], imgs: IMG('karavana', [[905,467]]) }
 ];
 
 // Orden de los destacados en la homepage (pensado para equilibrar las dos columnas)
-const HOME_ORDER = ['festival-cine','editorial-fotografica','bodegon','conciertos','infografia','fanzine','cartel-social'];
+const HOME_ORDER = ['bodegon','cartel-social','fanzine','conciertos','editorial-fotografica','festival-cine','infografia'];
+// Orden de los proyectos dentro de cada categoría (si una categoría no aparece aquí, se usa el orden de PROJECTS)
+const CAT_ORDER = {
+  diseno: ['branding','cartel-social','carteles-teatro','editorial-fotografica','festival-cine','fanzine','canal-digital','flexible-visual-system','infografia'],
+  ilustracion: ['karavana','fanzine','carteles-teatro']
+};

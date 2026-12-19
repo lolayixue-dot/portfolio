@@ -3,17 +3,21 @@ LOLA YIXUÉ — WEB PORTFOLIO (HTML + CSS + JS)
 Abrir: doble clic en index.html (o, mejor, con un servidor local: `python3 -m http.server`).
 
 ARCHIVOS
-  index.html   estructura (landing + interior)
+  index.html   estructura (landing + interior + lightbox)
   style.css    estilos, animaciones y responsive
-  script.js    router por hash, transiciones, decoraciones, hover, masonry
+  script.js    router por hash, transiciones, decoraciones, hover, masonry, lightbox
   data.js      TODOS los proyectos, textos y datos de contacto  <-- edita aquí
-  fonts/       Quiet Attempt (tu ZIP). Helvetica se usa del sistema.
-  assets/proyectos/<slug>/N.webp   la 1.webp es la portada; el resto, hover y galería
+  fonts/       Quiet Attempt. Helvetica se usa del sistema.
+  favicon.ico, favicon-32.png, apple-touch-icon.png   favicon (estrella naranja)
+  assets/proyectos/<slug>/N.webp   la 1.webp es la portada; el resto, hover, galería y lightbox
   assets/deco, assets/sobre-mi     decoraciones y objetos de "Sobre mí"
 
-PARA CAMBIAR COSAS
-  - Correo / Instagram: constante CONTACT al inicio de data.js.
+PARA CAMBIAR COSAS (todo en data.js)
+  - Correo / Instagram: constante CONTACT.
   - Descripción de un proyecto: campo desc (null = "Descripción pendiente").
   - Añadir fotos: súbelas a su carpeta (N.webp) y añade [ancho, alto] en la lista de imgs.
   - Composición de la galería: gallery: 'masonry' o [2,1,3] (fotos por fila).
-  - Orden de la homepage: HOME_ORDER.
+  - Orden de la homepage: HOME_ORDER. Orden dentro de Diseño/Ilustración: CAT_ORDER.
+  - also: ['ilustracion']  el proyecto aparece también en esa categoría.
+  - cover: n               usa la foto n como miniatura (Branding usa la 6).
+  - noHover: true          la miniatura no cambia de foto al pasar el ratón (Fanzine, Canal Digital, Branding).

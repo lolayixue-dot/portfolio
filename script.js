@@ -14,7 +14,7 @@
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
   const body = document.body, landing = $('#landing'), view = $('#view'), main = $('#main');
-  let mode = 'boot', token = 0, idleTimer = null, rerender = null, lastCols = 0;
+  let mode = 'boot', token = 0, idleTimer = null, rerender = null, lastCols = 0, listCount = 0, viewKind = 'list', lastCat = null, current = null;
 
   /* ---------- Decoraciones: [imagen, x%, y%, ancho(vw), movimiento, entra desde, clase] ---------- */
   const DECOS = {
@@ -32,6 +32,13 @@
       ['eye-2', 89.4, 66.3, 3.1, 'drift', 'r', 'hide-t hide-m'], ['flower-blue', 93, 89.4, 3.0, 'sway', 'b', 'hide-m']
     ]
   };
+  // Amplitudes (px / grados) de cada tipo de pegatina: [mín, máx]
+  const MOTION = {
+    sway:  { ax: [3, 6],  ay: [3, 6],  ar: [8, 14],  o: '50% 85%' },   // flores
+    bob:   { ax: [3, 6],  ay: [7, 12], ar: [5, 10],  o: '50% 50%' },   // botones y cuentas
+    spin:  { ax: [2, 5],  ay: [3, 7],  ar: [14, 24], o: '50% 50%' },   // estrellas
+    drift: { ax: [7, 12], ay: [5, 9],  ar: [3, 7],   o: '50% 50%' }    // ojos
+  };
   const FROM = { l: ['-70vw', '0vh'], r: ['70vw', '0vh'], t: ['0vw', '-70vh'], b: ['0vw', '70vh'] };
   function mountDecos(host, list, delay) {
     host.innerHTML = '';
@@ -42,8 +49,10 @@
       s.style.cssText = `--x:${x}%;--y:${y}%;--w:max(${w}vw,30px);--fx:${f[0]};--fy:${f[1]};--fr:${Math.round(Math.random() * 360 - 180)}deg;--ed:${delay + i * 90}ms`;
       const im = new Image();
       im.src = `assets/deco/${name}.png`; im.alt = ''; im.decoding = 'async';
-      im.className = 'f-' + motion;
-      im.style.cssText = `--fd:${(4.6 + Math.random() * 3.6).toFixed(2)}s;--fl:${(1.2 + delay / 1000 + Math.random() * 1.2).toFixed(2)}s;--amp:${(.7 + Math.random() * .7).toFixed(2)}`;
+      const m = MOTION[motion], r = (a, b) => a + Math.random() * (b - a), fmt = n => n.toFixed(2);
+      im.style.cssText = `--ax:${fmt(r(...m.ax))};--ay:${fmt(r(...m.ay))};--ar:${fmt(r(...m.ar))};--origin:${m.o};` +
+        `--d1:${fmt(r(6, 11))}s;--d2:${fmt(r(4.5, 8.5))}s;--dir1:${Math.random() < .5 ? 'normal' : 'reverse'};--dir2:${Math.random() < .5 ? 'alternate' : 'alternate-reverse'};` +
+        `--fl:${fmt(1.2 + delay / 1000 + Math.random() * 1.6)}s`;
       s.append(im); host.append(s);
     });
   }
@@ -77,11 +86,18 @@
 
   /* ---------- Piezas de vista ---------- */
   const byslug = s => PROJECTS.find(p => p.slug === s);
-  const colsNow = () => { const w = main.clientWidth || innerWidth; return innerWidth <= 760 ? 1 : (w >= 1500 ? 3 : 2); };
+  // Categoría "activa" de un proyecto: la lista desde la que se entró si el proyecto pertenece también a ella
+  const catOf = p => (lastCat && (p.cat === lastCat || (p.also || []).includes(lastCat))) ? lastCat : p.cat;
+  const inCat = (p, c) => p.cat === c || (p.also || []).includes(c);
+  // Columnas de una lista de proyectos: 1 en móvil; 3 si hay espacio y suficientes proyectos; si no, 2
+  const colsFor = n => innerWidth <= 760 ? 1 : ((main.clientWidth || innerWidth) >= 780 && n >= 5 ? 3 : 2);
+  const galCols = () => innerWidth <= 760 ? 1 : 2;
+  const coverOf = p => p.imgs[(p.cover || 1) - 1];
 
   function cardHTML(p, i) {
-    const c = p.imgs[0];
-    const imgs = p.imgs.map((m, k) => k === 0
+    const c = coverOf(p);
+    const list = p.noHover ? [c] : [c, ...p.imgs.filter(m => m !== c)];   // noHover: la miniatura nunca cambia
+    const imgs = list.map((m, k) => k === 0
       ? `<img class="on" src="${m.src}" width="${m.w}" height="${m.h}" alt="${esc(p.title)}" decoding="async">`
       : `<img data-src="${m.src}" alt="" decoding="async">`).join('');
     return `<a class="card" href="#/proyecto/${p.slug}" style="--i:${i}" aria-label="${esc(p.title)}"><div class="media" style="aspect-ratio:${c.w}/${c.h}">${imgs}</div><span class="cap">${esc(p.title)}</span></a>`;
@@ -100,36 +116,37 @@
     view.innerHTML = list.length ? '<div id="grid"></div>' : `<p class="empty">${emptyMsg}</p>`;
     if (!list.length) return null;
     const draw = () => {
-      lastCols = colsNow();
-      masonry($('#grid'), list.map((p, i) => ({ html: cardHTML(p, i), ratio: p.imgs[0].h / p.imgs[0].w })), lastCols, .16);
+      lastCols = colsFor(list.length); listCount = list.length;
+      masonry($('#grid'), list.map((p, i) => ({ html: cardHTML(p, i), ratio: coverOf(p).h / coverOf(p).w })), lastCols, .12);
       bindCards();
     };
-    draw(); return draw;
+    viewKind = 'list'; draw(); return draw;
   }
   function figure(m, alt, i) {
-    return `<figure style="flex:${(m.w / m.h).toFixed(4)} 1 0"><img class="reveal" src="${m.src}" width="${m.w}" height="${m.h}" alt="${esc(alt)}" loading="lazy" decoding="async"></figure>`;
+    return `<figure style="flex:${(m.w / m.h).toFixed(4)} 1 0"><img class="reveal" data-i="${i}" src="${m.src}" width="${m.w}" height="${m.h}" alt="${esc(alt)}" loading="lazy" decoding="async"></figure>`;
   }
   function projectView(p) {
     view.className = 'has-title';
     const lead = p.desc ? `<p class="lead">${esc(p.desc)}</p>`
       : '<p class="lead pending" title="Texto pendiente de aprobación">Descripción pendiente.</p>';
-    view.innerHTML = `<article class="project"><h1 class="page-title hand">${esc(p.title)}</h1>${lead}<div class="gallery" id="gallery"></div><a class="back" href="#/${p.cat}">Volver a ${CATS[p.cat]}</a></article>`;
+    view.innerHTML = `<article class="project"><h1 class="page-title hand">${esc(p.title)}</h1>${lead}<div class="gallery" id="gallery"></div><a class="back" href="#/${catOf(p)}">Volver a ${CATS[catOf(p)]}</a></article>`;
     const draw = () => {
+      lastCols = galCols();
       const g = $('#gallery');
       if (p.gallery === 'masonry') {
-        masonry(g, p.imgs.map(m => ({ html: `<figure>${figure(m, p.title).replace(/^<figure[^>]*>/, '')}`, ratio: m.h / m.w })), colsNow() === 1 ? 1 : 2, 0);
+        masonry(g, p.imgs.map((m, i) => ({ html: `<figure>${figure(m, p.title, i).replace(/^<figure[^>]*>/, '')}`, ratio: m.h / m.w })), lastCols, 0);
       } else {
         g.className = 'gallery'; g.innerHTML = '';
         const pat = p.gallery; let k = 0, r = 0;
         while (k < p.imgs.length) {
           const n = pat[r++ % pat.length], chunk = p.imgs.slice(k, k + n); k += n;
-          g.insertAdjacentHTML('beforeend', `<div class="row">${chunk.map(m => figure(m, p.title)).join('')}</div>`);
+          g.insertAdjacentHTML('beforeend', `<div class="row">${chunk.map((m, j) => figure(m, p.title, k - n + j)).join('')}</div>`);
         }
       }
       if (p.videos) g.insertAdjacentHTML('beforeend', `<div class="row">${p.videos.map(v => `<figure style="flex:.8 1 0"><video src="${v}" muted loop playsinline preload="metadata" aria-label="${esc(p.title)}"></video></figure>`).join('')}</div>`);
       revealImages(); autoplayVideos();
     };
-    draw(); return draw;
+    viewKind = 'project'; current = p; draw(); return draw;
   }
   function aboutView() {
     view.className = 'has-title';
@@ -172,13 +189,61 @@
     vids.forEach(v => io.observe(v));
   }
 
+  /* ---------- Lightbox ---------- */
+  const lb = $('#lightbox'), lbImg = $('.lb-img', lb), lbClose = $('.lb-close', lb);
+  let lbList = [], lbIdx = 0, lbFrom = null;
+  const lbOpen = () => !lb.hidden;
+  function lbShow(i) {
+    lbIdx = (i + lbList.length) % lbList.length;
+    lbImg.src = lbList[lbIdx].src; lbImg.alt = lbList[lbIdx].alt || '';
+    [lbIdx - 1, lbIdx + 1].forEach(k => { const n = lbList[(k + lbList.length) % lbList.length]; if (n) new Image().src = n.src; });   // precarga vecinas
+  }
+  function openLightbox(list, i, from) {
+    lbList = list; lbFrom = from; lb.classList.toggle('single', list.length < 2);
+    lb.hidden = false; document.documentElement.classList.add('lb-open'); lbShow(i);
+    requestAnimationFrame(() => { lb.classList.add('open'); lbClose.focus({ preventScroll: true }); });
+  }
+  function closeLightbox(now) {
+    if (lb.hidden) return;
+    lb.classList.remove('open'); document.documentElement.classList.remove('lb-open');
+    const done = () => { lb.hidden = true; lbImg.removeAttribute('src'); };
+    now || reduce ? done() : setTimeout(done, 320);
+    if (lbFrom && document.contains(lbFrom)) lbFrom.focus({ preventScroll: true });   // vuelve al mismo punto del proyecto
+  }
+  view.addEventListener('click', e => {
+    const im = e.target.closest('#gallery img[data-i]');
+    if (im && current) openLightbox(current.imgs.map(m => ({ src: m.src, alt: current.title })), +im.dataset.i, im);
+  });
+  $('.lb-prev', lb).addEventListener('click', e => { e.stopPropagation(); lbShow(lbIdx - 1); });
+  $('.lb-next', lb).addEventListener('click', e => { e.stopPropagation(); lbShow(lbIdx + 1); });
+  lbClose.addEventListener('click', e => { e.stopPropagation(); closeLightbox(); });
+  lb.addEventListener('click', e => { if (e.target === lb || e.target.classList.contains('lb-stage')) closeLightbox(); });
+  addEventListener('keydown', e => {
+    if (!lbOpen()) return;
+    if (e.key === 'Escape') closeLightbox();
+    else if (e.key === 'ArrowLeft' && lbList.length > 1) lbShow(lbIdx - 1);
+    else if (e.key === 'ArrowRight' && lbList.length > 1) lbShow(lbIdx + 1);
+    else if (e.key === 'Tab') {   // el foco se queda dentro del lightbox
+      const b = $$('button:not([hidden])', lb).filter(x => x.offsetParent !== null), k = b.indexOf(document.activeElement);
+      e.preventDefault(); b[(k + (e.shiftKey ? -1 : 1) + b.length) % b.length].focus();
+    }
+  });
+  let tx = null;   // gesto de deslizar en táctil
+  lb.addEventListener('touchstart', e => { tx = e.touches[0].clientX; }, { passive: true });
+  lb.addEventListener('touchend', e => { if (tx === null || lbList.length < 2) return; const dx = e.changedTouches[0].clientX - tx; tx = null; if (Math.abs(dx) > 50) lbShow(lbIdx + (dx < 0 ? 1 : -1)); }, { passive: true });
+
   /* ---------- Hover (ratón) / auto-carrusel visible (táctil) ---------- */
   function startCycle(card, every) {
     const imgs = $$('img', card); if (imgs.length < 2 || card._t) return;
     imgs.forEach(im => { if (im.dataset.src) { im.src = im.dataset.src; delete im.dataset.src; } });
     let i = 0;
-    const step = () => { imgs[i].classList.remove('on'); i = (i + 1) % imgs.length; imgs[i].classList.add('on'); };
-    card._t = setTimeout(function loop() { step(); if (!reduce) card._t = setTimeout(loop, every); }, 650);
+    const step = () => {
+      const n = (i + 1) % imgs.length, next = imgs[n];
+      if (!(next.complete && next.naturalWidth)) { card._t = setTimeout(step, 120); return; }   // espera a que cargue: sin parpadeos
+      imgs[i].classList.remove('on'); next.classList.add('on'); i = n;
+      if (!reduce) card._t = setTimeout(step, every);
+    };
+    card._t = setTimeout(step, 650);
   }
   function stopCycle(card) {
     clearTimeout(card._t); card._t = null;
@@ -204,18 +269,18 @@
   function build(page, arg) {
     const ids = s => s.map(byslug).filter(Boolean);
     switch (page) {
-      case 'inicio': setNav(''); document.title = 'Lola Yixué · Trabajos destacados'; return listView(ids(HOME_ORDER), '');
+      case 'inicio': setNav(''); lastCat = null; document.title = 'Lola Yixué · Trabajos destacados'; return listView(ids(HOME_ORDER), '');
       case 'fotografia': case 'diseno': case 'ilustracion':
-        setNav(page); document.title = `Lola Yixué · ${CATS[page]}`;
-        return listView(PROJECTS.filter(p => p.cat === page), 'Próximamente: aquí irán los proyectos de ilustración.');
-      case 'proyecto': { const p = byslug(arg); if (!p) return build('inicio'); setNav(p.cat); document.title = `Lola Yixué · ${p.title}`; return projectView(p); }
-      case 'sobre-mi': setNav('sobre-mi'); document.title = 'Lola Yixué · Sobre mí'; return aboutView();
-      case 'contacto': setNav('contacto'); document.title = 'Lola Yixué · Contacto'; return contactView();
+        setNav(page); document.title = `Lola Yixué · ${CATS[page]}`; lastCat = page;
+        return listView((CAT_ORDER[page] ? CAT_ORDER[page].map(byslug).filter(Boolean) : PROJECTS.filter(p => inCat(p, page))), 'Próximamente.');
+      case 'proyecto': { const p = byslug(arg); if (!p) return build('inicio'); setNav(catOf(p)); document.title = `Lola Yixué · ${p.title}`; return projectView(p); }
+      case 'sobre-mi': setNav('sobre-mi'); lastCat = null; document.title = 'Lola Yixué · Sobre mí'; return aboutView();
+      case 'contacto': setNav('contacto'); lastCat = null; document.title = 'Lola Yixué · Contacto'; return contactView();
       default: return build('inicio');
     }
   }
   async function route() {
-    const my = ++token;
+    const my = ++token; closeLightbox(true);
     const [page, arg] = location.hash.replace(/^#\/?/, '').split('/');
     body.classList.remove('menu-open'); $('.menu-toggle').setAttribute('aria-expanded', 'false');
     if (!page) { if (mode === 'site') { body.classList.add('is-leaving-site'); await wait(300); body.classList.remove('is-leaving-site'); } return showLanding(); }
@@ -235,7 +300,7 @@
   addEventListener('hashchange', route);
 
   // Re-maquetar la cuadrícula si cambia el número de columnas
-  let rt; addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(() => { if (rerender && mode === 'site' && colsNow() !== lastCols) rerender(); }, 180); });
+  let rt; addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(() => { if (rerender && mode === 'site' && (viewKind === 'list' ? colsFor(listCount) : galCols()) !== lastCols) rerender(); }, 180); });
 
   // Menú móvil
   $('.menu-toggle').addEventListener('click', e => {
