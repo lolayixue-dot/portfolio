@@ -9,7 +9,12 @@
    - cover: n -> usa la imagen n como miniatura (por defecto la 1)
    - noHover: true -> la miniatura no cambia de foto al pasar el ratón
    ============================================================ */
-const CONTACT = { email: '', instagram: '' };   // p. ej. 'hola@tudominio.com' y 'https://instagram.com/usuario'
+const CONTACT = { email: 'lolayixue@gmail.com', instagram: 'https://www.instagram.com/lolayixue/' };
+
+/* Envío del formulario de contacto (servicio FormSubmit, sin claves en el código).
+   Si prefieres Formspree, pega aquí tu endpoint: 'https://formspree.io/f/XXXXXXXX'.
+   Déjalo vacío ('') para desactivar el envío: el formulario avisará de que no está configurado. */
+const FORM_ENDPOINT = 'https://formsubmit.co/ajax/lolayixue@gmail.com';   // p. ej. 'hola@tudominio.com' y 'https://instagram.com/usuario'
 const CATS = { fotografia: 'Fotografía', diseno: 'Diseño', ilustracion: 'Ilustración' };
 const IMG = (slug, list) => list.map((d, i) => ({ src: `assets/proyectos/${slug}/${i + 1}.webp`, w: d[0], h: d[1] }));
 const PROJECTS = [

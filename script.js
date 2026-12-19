@@ -168,7 +168,8 @@
       <p class="lead" title="Texto provisional pendiente de aprobación">¿Tienes un proyecto en mente o quieres saludar? Escríbeme.</p>
       <ul class="contact-list">
         <li>${em ? `<a href="mailto:${esc(em)}">${esc(em)}</a>` : '<span class="pending">[tu correo electrónico]</span>'}</li>
-        <li>${ig ? `<a href="${esc(ig)}" target="_blank" rel="noopener">Instagram</a>` : '<span class="pending">[enlace a tu Instagram]</span>'}</li>
+        <li>${ig ? `<a href="${esc(ig)}" target="_blank" rel="noopener noreferrer">Instagram</a>` : '<span class="pending">[enlace a tu Instagram]</span>'}</li>
+        <li><button type="button" class="link-btn" data-open-contact>Enviar un mensaje</button></li>
       </ul>`;
     return null;
   }
@@ -188,6 +189,67 @@
     }), { root: null, threshold: .35 });
     vids.forEach(v => io.observe(v));
   }
+
+  /* ---------- Pop-up de contacto ---------- */
+  const cm = $('#contact-modal'), cmForm = $('#cm-form'), cmDone = $('#cm-done'), cmStatus = $('#cm-status'), cmSend = $('.cm-send', cm);
+  let cmFrom = null, cmBusy = false;
+  const cmOpen = () => !cm.hidden;
+  function openContact(from) {
+    if (cmOpen()) return;
+    cmFrom = from || document.activeElement;
+    cmForm.hidden = false; cmDone.hidden = true; cmStatus.textContent = '';
+    cm.hidden = false; document.documentElement.classList.add('modal-open');
+    requestAnimationFrame(() => { cm.classList.add('open'); setTimeout(() => $('#cm-email').focus({ preventScroll: true }), 60); });
+  }
+  function closeContact() {
+    if (!cmOpen()) return;
+    cm.classList.remove('open'); document.documentElement.classList.remove('modal-open');
+    const done = () => { cm.hidden = true; if (cmDone.hidden === false) { cmForm.reset(); cmForm.hidden = false; cmDone.hidden = true; } };
+    reduce ? done() : setTimeout(done, 320);
+    if (cmFrom && document.contains(cmFrom)) cmFrom.focus({ preventScroll: true });
+  }
+  const cmErr = (id, msg) => { $('#cm-err-' + id).textContent = msg; const f = $('#cm-err-' + id).previousElementSibling; f.setAttribute('aria-invalid', msg ? 'true' : 'false'); return !msg; };
+  function cmValidate() {
+    const em = cmForm.email.value.trim(), su = cmForm._subject.value.trim(), ms = cmForm.message.value.trim();
+    const a = cmErr('email', !em ? 'Escribe tu correo electrónico.' : /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(em) ? '' : 'Este correo no parece válido.');
+    const b = cmErr('subject', su ? '' : 'Escribe un asunto.');
+    const c = cmErr('msg', ms ? '' : 'Escribe tu mensaje.');
+    if (!a) cmForm.email.focus(); else if (!b) cmForm._subject.focus(); else if (!c) cmForm.message.focus();
+    return a && b && c;
+  }
+  cmForm.addEventListener('input', e => { const id = e.target.id.replace('cm-', ''); if (id && $('#cm-err-' + id)) cmErr(id, ''); cmStatus.textContent = ''; });
+  cmForm.addEventListener('submit', async e => {
+    e.preventDefault();
+    if (cmBusy || !cmValidate()) return;
+    if (!FORM_ENDPOINT) { cmStatus.textContent = 'El envío todavía no está configurado. Puedes escribirme directamente a ' + CONTACT.email + '.'; return; }
+    cmBusy = true; cmSend.disabled = true; cmSend.textContent = 'Enviando…'; cmStatus.textContent = '';
+    try {
+      const r = await fetch(FORM_ENDPOINT, {
+        method: 'POST', headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+        body: JSON.stringify({ email: cmForm.email.value.trim(), _replyto: cmForm.email.value.trim(), _subject: 'Portfolio · ' + cmForm._subject.value.trim(),
+                               message: cmForm.message.value.trim(), _honey: cmForm._honey.value, _captcha: 'false', _template: 'table' })
+      });
+      const j = await r.json().catch(() => ({}));
+      if (!r.ok || j.success === 'false' || j.success === false) throw new Error('send');
+      cmForm.hidden = true; cmDone.hidden = false; cmDone.classList.remove('play'); void cmDone.offsetWidth; cmDone.classList.add('play');
+    } catch (_) {
+      cmStatus.textContent = 'Ha ocurrido un error y el mensaje no se ha enviado. Inténtalo de nuevo en unos minutos.';
+    } finally { cmBusy = false; cmSend.disabled = false; cmSend.textContent = 'Enviar mensaje'; }
+  });
+  $('.modal-x', cm).addEventListener('click', closeContact);
+  cm.addEventListener('mousedown', e => { if (e.target === cm) closeContact(); });
+  document.addEventListener('click', e => {
+    const t = e.target.closest('a[href="#/contacto"], [data-open-contact]');
+    if (t) openContact(t);
+  });
+  addEventListener('keydown', e => {
+    if (!cmOpen()) return;
+    if (e.key === 'Escape') { e.preventDefault(); closeContact(); }
+    else if (e.key === 'Tab') {   // el foco se queda dentro del pop-up
+      const b = $$('button:not([hidden]), input:not(.cm-honey), textarea', cm).filter(x => x.offsetParent !== null && !x.disabled), k = b.indexOf(document.activeElement);
+      if (!b.length) return; e.preventDefault(); b[(k + (e.shiftKey ? -1 : 1) + b.length) % b.length].focus();
+    }
+  });
 
   /* ---------- Lightbox ---------- */
   const lb = $('#lightbox'), lbImg = $('.lb-img', lb), lbClose = $('.lb-close', lb);

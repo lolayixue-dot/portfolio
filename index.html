@@ -9,7 +9,7 @@
   <link rel="icon" href="favicon.ico" sizes="16x16 32x32 48x48">
   <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
   <link rel="apple-touch-icon" href="apple-touch-icon.png">
-  <link rel="stylesheet" href="style.css?v=4">
+  <link rel="stylesheet" href="style.css?v=5">
 </head>
 <body>
 
@@ -66,7 +66,29 @@
     <button class="lb-btn lb-close" type="button" aria-label="Cerrar"><svg viewBox="0 0 24 24"><path d="M5 5l14 14M19 5 5 19"/></svg></button>
   </div>
 
-  <script src="data.js?v=4"></script>
-  <script src="script.js?v=4"></script>
+  <!-- Pop-up de contacto -->
+  <div class="modal" id="contact-modal" role="dialog" aria-modal="true" aria-labelledby="cm-title" hidden>
+    <div class="modal-card">
+      <button class="modal-x" type="button" aria-label="Cerrar"><svg viewBox="0 0 24 24"><path d="M5 5l14 14M19 5 5 19"/></svg></button>
+      <form class="cm-form" id="cm-form" novalidate>
+        <h2 class="hand" id="cm-title">Contacto</h2>
+        <p class="cm-intro">¿Tienes un proyecto en mente o quieres saludar? Escríbeme.</p>
+        <div class="cm-field"><label for="cm-email">Correo electrónico</label><input id="cm-email" name="email" type="email" autocomplete="email" inputmode="email"><span class="cm-err" id="cm-err-email" role="alert"></span></div>
+        <div class="cm-field"><label for="cm-subject">Asunto</label><input id="cm-subject" name="_subject" type="text" autocomplete="off"><span class="cm-err" id="cm-err-subject" role="alert"></span></div>
+        <div class="cm-field"><label for="cm-msg">Mensaje</label><textarea id="cm-msg" name="message" rows="6"></textarea><span class="cm-err" id="cm-err-msg" role="alert"></span></div>
+        <input type="text" name="_honey" class="cm-honey" tabindex="-1" autocomplete="off" aria-hidden="true">
+        <p class="cm-status" id="cm-status" role="alert"></p>
+        <button class="cm-send" type="submit">Enviar mensaje</button>
+      </form>
+      <div class="cm-done" id="cm-done" aria-live="polite" hidden>
+        <img src="assets/deco/star-orange.png" alt="" class="cm-star">
+        <p class="hand">¡Mensaje enviado!</p>
+        <span>Gracias, te responderé lo antes posible.</span>
+      </div>
+    </div>
+  </div>
+
+  <script src="data.js?v=5"></script>
+  <script src="script.js?v=5"></script>
 </body>
 </html>
