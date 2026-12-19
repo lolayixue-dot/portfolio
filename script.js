@@ -28,8 +28,8 @@
     site: [
       ['eye-1', 18.2, 41.2, 3.1, 'drift', 'l', 'hide-t hide-m'], ['star-silver', 8, 50.7, 3.9, 'spin', 'l', 'hide-t hide-m'],
       ['flower-green', 16.7, 64.8, 3.4, 'sway', 'l', 'hide-t hide-m'], ['bead-8', 7.7, 76, 3.0, 'bob', 'l', 'hide-t hide-m'],
-      ['star-orange', 88.8, 25.6, 3.2, 'spin', 'r', 'hide-t hide-m'], ['bead-l', 94.6, 47.3, 3.0, 'bob', 'r', 'hide-m'],
-      ['eye-2', 89.4, 66.3, 3.1, 'drift', 'r', 'hide-t hide-m'], ['flower-blue', 93, 89.4, 3.0, 'sway', 'b', 'hide-m']
+      ['star-orange', 91.6, 25.6, 3.2, 'spin', 'r', 'hide-t hide-m'], ['bead-l', 94.6, 47.3, 3.0, 'bob', 'r', 'hide-m'],
+      ['eye-2', 91.8, 66.3, 3.1, 'drift', 'r', 'hide-t hide-m'], ['flower-blue', 94, 89.4, 3.0, 'sway', 'b', 'hide-m']
     ]
   };
   // Amplitudes (px / grados) de cada tipo de pegatina: [mín, máx]
@@ -127,7 +127,7 @@
   }
   function projectView(p) {
     view.className = 'has-title';
-    const lead = p.desc ? `<p class="lead">${esc(p.desc)}</p>`
+    const lead = p.desc ? `<div class="lead">${String(p.desc).split(/\n\n/).map(t => `<p>${esc(t)}</p>`).join('')}</div>`
       : '<p class="lead pending" title="Texto pendiente de aprobación">Descripción pendiente.</p>';
     view.innerHTML = `<article class="project"><h1 class="page-title hand">${esc(p.title)}</h1>${lead}<div class="gallery" id="gallery"></div><a class="back" href="#/${catOf(p)}">Volver a ${CATS[catOf(p)]}</a></article>`;
     const draw = () => {
@@ -240,14 +240,14 @@
     const step = () => {
       const n = (i + 1) % imgs.length, next = imgs[n];
       if (!(next.complete && next.naturalWidth)) { card._t = setTimeout(step, 120); return; }   // espera a que cargue: sin parpadeos
-      imgs[i].classList.remove('on'); next.classList.add('on'); i = n;
+      imgs.forEach(im => im.classList.remove('prev')); imgs[i].classList.remove('on'); imgs[i].classList.add('prev'); next.classList.add('on'); i = n;   // la anterior queda debajo hasta que la nueva la cubre
       if (!reduce) card._t = setTimeout(step, every);
     };
     card._t = setTimeout(step, 650);
   }
   function stopCycle(card) {
     clearTimeout(card._t); card._t = null;
-    $$('img', card).forEach((im, k) => im.classList.toggle('on', k === 0));
+    $$('img', card).forEach((im, k) => { im.classList.remove('prev'); im.classList.toggle('on', k === 0); });
   }
   function bindCards() {
     const cards = $$('.card', view);
