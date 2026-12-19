@@ -44,10 +44,10 @@ const PROJECTS = [
     gallery: [1], imgs: IMG('karavana', [[905,467]]) }
 ];
 
-// Orden de los destacados en la homepage (pensado para equilibrar las dos columnas)
-const HOME_ORDER = ['bodegon','cartel-social','fanzine','conciertos','editorial-fotografica','festival-cine','infografia'];
+// Orden de los destacados en la homepage (ordenado para equilibrar las tres columnas)
+const HOME_ORDER = ['bodegon','cartel-social','fanzine','conciertos','infografia','editorial-fotografica','festival-cine'];
 // Orden de los proyectos dentro de cada categoría (si una categoría no aparece aquí, se usa el orden de PROJECTS)
 const CAT_ORDER = {
-  diseno: ['branding','cartel-social','carteles-teatro','editorial-fotografica','festival-cine','fanzine','canal-digital','flexible-visual-system','infografia'],
+  diseno: ['branding','cartel-social','carteles-teatro','canal-digital','editorial-fotografica','festival-cine','fanzine','flexible-visual-system','infografia'],
   ilustracion: ['karavana','fanzine','carteles-teatro']
 };

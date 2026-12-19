@@ -21,3 +21,12 @@ PARA CAMBIAR COSAS (todo en data.js)
   - also: ['ilustracion']  el proyecto aparece también en esa categoría.
   - cover: n               usa la foto n como miniatura (Branding usa la 6).
   - noHover: true          la miniatura no cambia de foto al pasar el ratón (Fanzine, Canal Digital, Branding).
+
+SEGUNDA RONDA (v3)
+  - Espaciado: --gap en style.css (hueco entre miniaturas) y padding de #view.
+  - Landing: foto y enlaces van dentro de .l-group; la separación (gap) es fija.
+  - Stickers: .deco-layer tiene z-index 20 (por encima de fotos y menú) y pointer-events:none.
+  - Columna central: todas las páginas usan el mismo #main (left: --side, right: --right).
+  - Lightbox: .lb-img se limita con unidades de viewport + object-fit: contain (nunca recorta).
+  - index.html enlaza style.css, data.js y script.js con ?v=3: si cambias algo, sube el número
+    para que los navegadores no usen una versión antigua en caché.

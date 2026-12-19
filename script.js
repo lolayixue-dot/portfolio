@@ -90,7 +90,7 @@
   const catOf = p => (lastCat && (p.cat === lastCat || (p.also || []).includes(lastCat))) ? lastCat : p.cat;
   const inCat = (p, c) => p.cat === c || (p.also || []).includes(c);
   // Columnas de una lista de proyectos: 1 en móvil; 3 si hay espacio y suficientes proyectos; si no, 2
-  const colsFor = n => innerWidth <= 760 ? 1 : ((main.clientWidth || innerWidth) >= 780 && n >= 5 ? 3 : 2);
+  const colsFor = n => innerWidth <= 760 ? 1 : ((main.clientWidth || innerWidth) >= 700 && n >= 3 ? 3 : 2);
   const galCols = () => innerWidth <= 760 ? 1 : 2;
   const coverOf = p => p.imgs[(p.cover || 1) - 1];
 
@@ -117,7 +117,7 @@
     if (!list.length) return null;
     const draw = () => {
       lastCols = colsFor(list.length); listCount = list.length;
-      masonry($('#grid'), list.map((p, i) => ({ html: cardHTML(p, i), ratio: coverOf(p).h / coverOf(p).w })), lastCols, .12);
+      masonry($('#grid'), list.map((p, i) => ({ html: cardHTML(p, i), ratio: coverOf(p).h / coverOf(p).w })), lastCols, .09);
       bindCards();
     };
     viewKind = 'list'; draw(); return draw;
