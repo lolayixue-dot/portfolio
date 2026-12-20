@@ -4,7 +4,7 @@
    - El resto de imágenes se usan en el hover y en la página del proyecto.
    - Para añadir/quitar fotos: edita la lista `imgs` (src, ancho, alto).
    - desc: null  -> se muestra "Descripción pendiente" (texto por aprobar).
-   - gallery: 'masonry' (dos columnas) | [2,1,3...] (imágenes por fila, editorial)
+   - gallery: 'masonry' (dos columnas) | 'masonry3' (tres columnas) | [2,1,3...] (imágenes por fila, editorial)
    - also: ['ilustracion'] -> el proyecto aparece también en esa categoría
    - cover: n -> usa la imagen n como miniatura (por defecto la 1)
    - noHover: true -> la miniatura no cambia de foto al pasar el ratón
@@ -27,9 +27,9 @@ const PROJECTS = [
   { slug: 'bodegon', title: "Bodegón", cat: 'fotografia', home: true, desc: "Esta fotografía muestra un bodegón con objetos cotidianos y que no tienen nada que ver entre ellos. Son objetos casuales, incluso inútiles o residuales. Este bodegón muestra el desorden mental de alguien a través de los objetos que puedes ver tirados por su habitación.",
     gallery: [1], imgs: IMG('bodegon', [[1900,1267]]) },
   { slug: 'festival-cine', title: "Festival de Cine Independiente", cat: 'diseno', home: true, desc: "Realicé un branding para un festival de cine en Madrid, basándome en un módulo flexible basado en 4 CDs situados juntos, como una retícula. La información está enmarcada en rectángulos como si estuviese subrayada, inspirado en los carteles que muestran los géneros de películas en los videoclubs.",
-    gallery: [1, 2, 1], imgs: IMG('festival-cine', [[1900,1425],[1900,1425],[1900,1267],[1900,1425]]) },
+    gallery: "masonry3", imgs: IMG('festival-cine', [[1900,1425],[1900,1425],[1900,1267],[1900,1425]]) },
   { slug: 'flexible-visual-system', title: "Flexible Visual System", cat: 'diseno', home: false, desc: "Creación de carteles con un Flexible Visual System basado en retículas que crean cruces católicas.",
-    gallery: [1, 2], imgs: IMG('flexible-visual-system', [[1900,1425],[1900,1267],[1900,1267]]) },
+    gallery: "masonry3", imgs: IMG('flexible-visual-system', [[1900,1425],[1900,1267],[1900,1267]]) },
   { slug: 'infografia', title: "Infografía", cat: 'diseno', home: true, desc: "Realicé una lámina infográfica de una enciclopedia de los Smiskis, simulando una ficha técnica.",
     gallery: [1], imgs: IMG('infografia', [[1900,1344]]) },
   { slug: 'editorial-fotografica', title: "Editorial fotográfica", cat: 'diseno', home: true, desc: "En este trabajo realicé una serie de fotografías explicando distintos fundamentos del diseño gráfico. Cada fotografía materializa su fundamento correspondiente. Se trata de una sesión en un mismo espacio y con un mismo personaje, el cual lleva a cabo o ayuda al espectador a entender los fundamentos del diseño gráfico. Hice las fotografías, las edité y añadí el título. Funciona a modo de cartel, portada de revista o simplemente como fotografía.",
@@ -39,7 +39,7 @@ const PROJECTS = [
   { slug: 'cartel-social', title: "Cartel social", cat: 'diseno', home: true, desc: "Para este trabajo decidí abarcar una problemática social muy cercana a mí y con la que estoy familiarizada. Se trata de la pérdida del gallego entre la población de Galicia. Esta problemática engloba muchos otros temas como el desprestigio de la lengua, su desuso, los prejuicios lingüísticos, la diglosia o la falta de sentimiento nacionalismo gallego.",
     gallery: "masonry", imgs: IMG('cartel-social', [[842,1191]]) },
   { slug: 'canal-digital', title: "Canal Digital", cat: 'diseno', noHover: true, home: false, desc: "Realicé un branding para una plataforma de aprendizaje online, que tiene podcast, cursos, talleres, etc. Se llama Trapalladas, una palabra en gallego que significa: cosa mal hecha, sin cuidado, valor ni arte. Elegí este adjetivo para darle la vuelta y cambiar su significado negativo. También está ligado a la temática del canal digital, ya que hace alusión a las manualidades y el proceso creativo caótico. Todo el banding gira en torno al mundo del collage y a los batiburrillos de cosas.",
-    gallery: [1, 1, 2], imgs: IMG('canal-digital', [[1900,964],[1900,636],[1900,1894],[1900,1267]]),
+    gallery: "masonry3", imgs: IMG('canal-digital', [[1900,964],[1900,636],[1900,1894],[1900,1267]]),
     videos: ['assets/proyectos/canal-digital/video/1.mp4','assets/proyectos/canal-digital/video/2.mp4','assets/proyectos/canal-digital/video/3.mp4'] },
   { slug: 'branding', title: "Branding", cat: 'diseno', cover: 6, noHover: true, home: false, desc: "Realicé una marca de mosto natural, creando el mundo gráfico y campañas en Redes Sociales. La marca intenta acercar el mosto a las personas jóvenes.",
     gallery: [3, 3], imgs: IMG('branding', [[1344,1900],[1344,1900],[1344,1900],[1344,1900],[989,1900],[1900,1069]]) },

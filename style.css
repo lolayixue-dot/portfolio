@@ -422,3 +422,7 @@ html.modal-open, html.modal-open body { overflow: hidden; }
   .card:hover:not(:focus-visible) .tag { opacity: 0; transform: scale(.92); }
 }
 @media (prefers-reduced-motion: reduce) { .card:hover .media img, .card:focus-visible .media img { transform: none !important; } .deco.dragging img, .about-stage img.dragging { scale: 1; } }
+
+/* Proyectos de Fotografía: fotos algo más pequeñas, alineadas con el título y la descripción */
+.project.is-foto #gallery { max-width: 74%; }
+@media (max-width: 760px) { .project.is-foto #gallery { max-width: none; } }

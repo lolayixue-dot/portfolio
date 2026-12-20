@@ -91,7 +91,10 @@
   const inCat = (p, c) => p.cat === c || (p.also || []).includes(c);
   // Columnas de una lista de proyectos: 1 en móvil; 3 si hay espacio y suficientes proyectos; si no, 2
   const colsFor = n => innerWidth <= 760 ? 1 : ((main.clientWidth || innerWidth) >= 700 && n >= 3 ? 3 : 2);
-  const galCols = () => innerWidth <= 760 ? 1 : 2;
+  // Galerías: 2 columnas (1 en móvil); las de tres proyectos (gallery: 'masonry3') van en 3 columnas, 2 en tablet/móvil ancho y 1 en móvil estrecho
+  const galCols = () => current && current.gallery === 'masonry3'
+    ? (innerWidth <= 560 ? 1 : (innerWidth <= 760 || main.clientWidth < 700) ? 2 : 3)
+    : (innerWidth <= 760 ? 1 : 2);
   const coverOf = p => p.imgs[(p.cover || 1) - 1];
 
   function cardHTML(p, i) {
@@ -163,11 +166,15 @@
     view.className = 'has-title is-work'; view.style.paddingTop = '';
     const lead = p.desc ? `<div class="lead">${String(p.desc).split(/\n\n/).map(t => `<p>${esc(t)}</p>`).join('')}</div>`
       : '<p class="lead pending" title="Texto pendiente de aprobación">Descripción pendiente.</p>';
-    view.innerHTML = `<article class="project"><h1 class="page-title hand">${esc(p.title)}</h1>${lead}<div class="gallery" id="gallery"></div>${pnHTML(p)}<a class="back" href="#/${catOf(p)}">Volver a ${CATS[catOf(p)]}</a></article>`;
+    view.innerHTML = `<article class="project${p.cat === 'fotografia' ? ' is-foto' : ''}"><h1 class="page-title hand">${esc(p.title)}</h1>${lead}<div class="gallery" id="gallery"></div>${pnHTML(p)}<a class="back" href="#/${catOf(p)}">Volver a ${CATS[catOf(p)]}</a></article>`;
     const draw = () => {
       lastCols = galCols();
       const g = $('#gallery');
-      if (p.gallery === 'masonry') {
+      if (p.gallery === 'masonry3') {
+        const items = p.imgs.map((m, i) => ({ html: `<figure>${figure(m, p.title, i).replace(/^<figure[^>]*>/, '')}`, ratio: m.h / m.w }));
+        (p.videos || []).forEach(v => items.push({ html: `<figure><video src="${v}" muted loop playsinline preload="metadata" aria-label="${esc(p.title)}"></video></figure>`, ratio: 1.25 }));
+        masonry(g, items, lastCols, 0);
+      } else if (p.gallery === 'masonry') {
         masonry(g, p.imgs.map((m, i) => ({ html: `<figure>${figure(m, p.title, i).replace(/^<figure[^>]*>/, '')}`, ratio: m.h / m.w })), lastCols, 0);
       } else {
         g.className = 'gallery'; g.innerHTML = '';
@@ -177,7 +184,7 @@
           g.insertAdjacentHTML('beforeend', `<div class="row">${chunk.map((m, j) => figure(m, p.title, k - n + j)).join('')}</div>`);
         }
       }
-      if (p.videos) g.insertAdjacentHTML('beforeend', `<div class="row">${p.videos.map(v => `<figure style="flex:.8 1 0"><video src="${v}" muted loop playsinline preload="metadata" aria-label="${esc(p.title)}"></video></figure>`).join('')}</div>`);
+      if (p.videos && p.gallery !== 'masonry3') g.insertAdjacentHTML('beforeend', `<div class="row">${p.videos.map(v => `<figure style="flex:.8 1 0"><video src="${v}" muted loop playsinline preload="metadata" aria-label="${esc(p.title)}"></video></figure>`).join('')}</div>`);
       revealImages(); autoplayVideos();
     };
     viewKind = 'project'; current = p; draw(); alignTitle(); return draw;
