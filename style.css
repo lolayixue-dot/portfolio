@@ -18,6 +18,7 @@
   --fs-cap: clamp(13px, 1.22vw, 25px);    /* Helvetica: títulos de miniaturas */
   --radius: clamp(12px, 1vw, 20px);
   --gap: clamp(8px, 1.02vw, 20px);         /* hueco horizontal entre miniaturas */
+  --logo-fs: 4.23vw;   /* mismo cuerpo que el logo: el guion superior lo usa */
   --row-gap: calc(var(--gap) * 1.6);       /* hueco vertical entre miniaturas (mosaicos) */
   --ease: cubic-bezier(.2, .8, .2, 1);
   --hand: 'Quiet Attempt', 'Brush Script MT', cursive;
@@ -134,6 +135,10 @@ body.is-site #site { display: block; }
 #view { padding: 14vh 0 6vh; transition: opacity .28s ease, transform .28s var(--ease); }
 #view.is-leaving { opacity: 0; transform: translateY(10px); }
 #view.has-title { padding-top: 9.5vh; }
+/* Vistas con miniaturas: la cuadrícula empieza a la altura de «Fotografía» y un guion caligráfico queda a la altura del logo */
+#view.is-list { padding-top: var(--grid-top, 14vh); }
+#view.is-list::before { content: '—'; position: absolute; left: 0; right: 0; top: calc(5vh - var(--logo-fs) * .065); -webkit-text-stroke: .018em currentColor; text-align: center; pointer-events: none;
+  font-family: 'Quiet Attempt', cursive; font-size: var(--logo-fs); line-height: 1; color: var(--ink); }
 
 .site-in .sidebar { animation: side-in .9s var(--ease) both; }
 .site-in .corner-photo { animation: drop-in .9s var(--ease) .5s both; }
@@ -202,6 +207,7 @@ body.is-site #site { display: block; }
 /* ============ TABLET ============ */
 @media (max-width: 1100px) and (min-width: 761px) {
   :root { --side: 28vw; --fs-body: clamp(15px, 2.1vw, 24px); --fs-nav: clamp(14px, 1.8vw, 21px); --fs-cap: clamp(13px, 1.7vw, 20px); --right: 9vw; }
+  :root { --logo-fs: 5.2vw; }
   .logo { font-size: 5.2vw; }
   .page-title { font-size: 7vw; }
   .corner-photo { width: 5.4vw; right: 2.4vw; }
@@ -245,6 +251,8 @@ body.is-site #site { display: block; }
   #main { position: static; overflow: visible; padding: 0 5vw; }
   #view { padding: 84px 0 90px; }
   #view.has-title { padding-top: 84px; }
+  #view.is-list { padding-top: 84px; }
+  #view.is-list::before { content: none; }
   .page-title { font-size: 17vw; }
   .masonry .mcol { gap: var(--gap); }
   .project { max-width: none; }

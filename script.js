@@ -111,8 +111,15 @@
       columns[k].insertAdjacentHTML('beforeend', it.html); h[k] += it.ratio + extra;
     });
   }
+  /* Altura de arranque de las miniaturas = línea de «Fotografía» del menú (se mide, para que valga con cualquier tamaño de ventana) */
+  function syncGridTop() {
+    const a = $('.nav a'); if (!a || !a.offsetParent) return;
+    document.documentElement.style.setProperty('--grid-top', (a.offsetTop + parseFloat(getComputedStyle(a).fontSize) * .5) + 'px');
+  }
+  addEventListener('resize', syncGridTop);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(syncGridTop);
   function listView(list, emptyMsg) {
-    view.className = '';
+    view.className = 'is-list'; syncGridTop();
     view.innerHTML = list.length ? '<div id="grid"></div>' : `<p class="empty">${emptyMsg}</p>`;
     if (!list.length) return null;
     const draw = () => {
