@@ -19,7 +19,7 @@ const CATS = { fotografia: 'Fotografía', diseno: 'Diseño', ilustracion: 'Ilust
 const IMG = (slug, list) => list.map((d, i) => ({ src: `assets/proyectos/${slug}/${i + 1}.webp`, w: d[0], h: d[1] }));
 const PROJECTS = [
   { slug: 'foto-fija', title: "Foto fija", cat: 'fotografia', home: false, desc: "Realicé fotografías en un spot publicitario de Healthy Poke durante mis prácticas en El Destino Producciones",
-    gallery: "masonry3", imgs: IMG('foto-fija', [[1900,1266],[1900,1266],[1900,1266],[1266,1900],[1900,1266]]) },
+    gallery: "masonry3", imgs: (l => { [l[2], l[3]] = [l[3], l[2]]; return l; })(IMG('foto-fija', [[1900,1266],[1900,1266],[1900,1266],[1266,1900],[1900,1266]])) },
   { slug: 'conciertos', title: "Conciertos", cat: 'fotografia', home: true, desc: "En mi tiempo libre hago fotografías de conciertos a grupos que están empezando en el mundo de la música.",
     gallery: "masonry3", imgs: IMG('conciertos', [[1900,1267],[1267,1900],[1900,1267],[1900,1267]]) },
   { slug: 'carrousel-analogico', title: "Carrousel analógico", cat: 'fotografia', home: false, desc: "En mi tiempo libre hago fotografías con una cámara analógica.",
