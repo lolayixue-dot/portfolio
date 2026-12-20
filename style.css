@@ -159,7 +159,7 @@ body.is-site #site { display: block; }
 .empty { font-size: var(--fs-body); line-height: 1.2; max-width: 22em; }
 
 /* ============ PÁGINA DE PROYECTO / TEXTOS ============ */
-.page-title { font-size: 5.27vw; margin: 4.5vh 0 .22em; }
+.page-title { font-size: 5.27vw; margin: 6vh 0 .22em; }
 .lead { font-size: var(--fs-body); line-height: 1.15; margin: 0 0 1.4em; max-width: 30em; }
 /* Un solo tamaño de Helvetica para todos los textos corridos (proyectos, Sobre mí, Contacto) */
 .lead, .contact-list { font-size: clamp(14px, 1.15vw, 22px); line-height: 1.35; }
