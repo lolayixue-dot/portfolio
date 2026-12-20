@@ -116,7 +116,7 @@
     const a = $('.nav a'); if (!a || !a.offsetParent) return;
     document.documentElement.style.setProperty('--grid-top', (a.offsetTop + parseFloat(getComputedStyle(a).fontSize) * .5) + 'px');
   }
-  /* Títulos de las páginas interiores (trabajos, Sobre mí, Contacto): la parte alta de las letras queda a la altura de «Fotografía» del menú */
+  /* Títulos de las páginas interiores (trabajos, Sobre mí, Contacto): el título queda a media altura entre la línea base y la parte alta de «Fotografía» */
   function baselineOf(el) {
     const pr = document.createElement('span'); pr.style.cssText = 'display:inline-block;width:0;height:0;vertical-align:baseline';
     el.prepend(pr); const y = pr.getBoundingClientRect().bottom;   // al principio: en títulos de dos líneas cuenta la primera
@@ -130,7 +130,7 @@
     const cur = parseFloat(getComputedStyle(view).paddingTop);
     const rel = baselineOf(t) - view.getBoundingClientRect().top;   // relativo a la vista: no depende del scroll ni de la animación de entrada
     // la parte alta de las letras del título (≈ .87 em sobre su línea base) queda a la altura de la parte alta de «Fotografía» (≈ .72 em sobre la suya)
-    const target = baselineOf(a) - .72 * parseFloat(getComputedStyle(a).fontSize) + .87 * parseFloat(getComputedStyle(t).fontSize);
+    const target = baselineOf(a) + (.87 * parseFloat(getComputedStyle(t).fontSize) - .72 * parseFloat(getComputedStyle(a).fontSize)) / 2;   // punto medio entre «parte alta con parte alta» y «línea base con línea base»
     view.style.paddingTop = Math.max(0, cur + target - rel) + 'px';
   }
   const syncAll = () => { syncGridTop(); alignTitle(); };
