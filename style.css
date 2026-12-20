@@ -152,7 +152,7 @@ body.is-site #site { display: block; }
 /* Fundido cruzado corto: la imagen nueva aparece sobre la anterior (que sigue opaca hasta quedar tapada), sin pasar por el fondo blanco */
 .media img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; z-index: 0; }
 .media img.prev { opacity: 1; z-index: 1; }
-.media img.on { opacity: 1; z-index: 2; transition: opacity .22s ease-out; }
+.media img.on { opacity: 1; z-index: 2; transition: transform .55s cubic-bezier(.2, .8, .2, 1), opacity .22s ease-out; }
 .cap { display: inline-block; position: relative; margin-top: .42em; font-size: var(--fs-cap); line-height: 1.2; }
 .cap::after { content: ''; position: absolute; left: 0; right: 0; bottom: -.1em; height: 1.5px; background: currentColor; transform: scaleX(0); transition: transform .4s var(--ease); }
 .card:hover .cap::after, .card:focus-visible .cap::after { transform: scaleX(1); }
@@ -395,10 +395,13 @@ html.modal-open, html.modal-open body { overflow: hidden; }
 .pn + .back { margin-top: 3vh; }
 
 /* ============ ETIQUETA Y ZOOM EN MINIATURAS ============ */
-.media img { transition: transform .7s var(--ease), opacity .22s ease-out; }
-.media .tag { position: absolute; z-index: 5; left: 8px; bottom: 8px; padding: .2em .65em .25em; border-radius: 999px; background: rgba(255, 255, 255, .88); color: var(--ink);
-  font-size: calc(var(--fs-cap) * .72); line-height: 1.2; letter-spacing: .02em; opacity: 0; transform: translateY(4px); transition: opacity .3s ease, transform .35s var(--ease); pointer-events: none; }
-.card:hover .media img.on, .card:focus-visible .media img.on { transform: scale(1.04); }
+.media img { transition: transform .55s cubic-bezier(.2, .8, .2, 1), opacity .22s ease-out; will-change: transform; }
+.media::after { content: ''; position: absolute; inset: 0; z-index: 4; background: rgba(70, 22, 36, .24); opacity: 0; transition: opacity .45s ease; pointer-events: none; }
+.media .tag { position: absolute; z-index: 5; left: 50%; top: 50%; translate: -50% -50%; max-width: 86%; padding: .3em .95em .35em; border-radius: 999px; background: rgba(255, 255, 255, .92); color: var(--ink);
+  font-size: calc(var(--fs-cap) * .85); line-height: 1.2; letter-spacing: .02em; white-space: nowrap; opacity: 0; transform: scale(.92); transition: opacity .35s ease, transform .5s cubic-bezier(.2, .8, .2, 1); pointer-events: none; }
+/* zoom en TODAS las imágenes de la tarjeta (no solo en la visible): así el fundido entre fotos no «salta» de escala */
+.card:hover .media img, .card:focus-visible .media img { transform: scale(1.04); }
+.card:hover .media::after, .card:focus-visible .media::after { opacity: 1; }
 .card:hover .tag, .card:focus-visible .tag { opacity: 1; transform: none; }
 
 /* ============ COPIAR CORREO ============ */
@@ -414,7 +417,8 @@ html.modal-open, html.modal-open body { overflow: hidden; }
 
 /* sin hover táctil ni movimiento reducido */
 @media (max-width: 1100px), (hover: none), (pointer: coarse) {
-  .card:hover:not(:focus-visible) .media img.on { transform: none; }
-  .card:hover:not(:focus-visible) .tag { opacity: 0; transform: translateY(4px); }
+  .card:hover:not(:focus-visible) .media img { transform: none; }
+  .card:hover:not(:focus-visible) .media::after { opacity: 0; }
+  .card:hover:not(:focus-visible) .tag { opacity: 0; transform: scale(.92); }
 }
-@media (prefers-reduced-motion: reduce) { .card:hover .media img.on, .card:focus-visible .media img.on { transform: none !important; } .deco.dragging img, .about-stage img.dragging { scale: 1; } }
+@media (prefers-reduced-motion: reduce) { .card:hover .media img, .card:focus-visible .media img { transform: none !important; } .deco.dragging img, .about-stage img.dragging { scale: 1; } }
