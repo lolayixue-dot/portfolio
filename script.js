@@ -166,7 +166,7 @@
     view.className = 'has-title is-work'; view.style.paddingTop = '';
     const lead = p.desc ? `<div class="lead">${String(p.desc).split(/\n\n/).map(t => `<p>${esc(t)}</p>`).join('')}</div>`
       : '<p class="lead pending" title="Texto pendiente de aprobación">Descripción pendiente.</p>';
-    view.innerHTML = `<article class="project${p.cat === 'fotografia' ? ' is-foto' : ''}"><h1 class="page-title hand">${esc(p.title)}</h1>${lead}<div class="gallery" id="gallery"></div>${pnHTML(p)}<a class="back" href="#/${catOf(p)}">Volver a ${CATS[catOf(p)]}</a></article>`;
+    view.innerHTML = `<article class="project${p.cat === 'fotografia' && p.gallery !== 'masonry3' ? ' is-foto' : ''}"><h1 class="page-title hand">${esc(p.title)}</h1>${lead}<div class="gallery" id="gallery"></div>${pnHTML(p)}<a class="back" href="#/${catOf(p)}">Volver a ${CATS[catOf(p)]}</a></article>`;
     const draw = () => {
       lastCols = galCols();
       const g = $('#gallery');
