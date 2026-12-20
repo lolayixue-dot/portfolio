@@ -11,8 +11,8 @@
 :root {
   --ink: #461624;                 /* granate oscuro */
   --paper: #fff;
-  --side: 23vw;                 /* ancho del menú lateral */
-  --right: 12vw;                  /* margen derecho (decoraciones) */
+  --side: 24vw;                 /* ancho del menú lateral */
+  --right: 13vw;                  /* margen derecho (decoraciones) */
   --fs-body: clamp(15px, 1.55vw, 32px);   /* Helvetica: textos */
   --fs-nav: clamp(14px, 1.28vw, 26px);    /* Helvetica: menú */
   --fs-cap: clamp(13px, 1.22vw, 25px);    /* Helvetica: títulos de miniaturas */
@@ -203,7 +203,7 @@ body.is-site #site { display: block; }
 
 /* ============ TABLET ============ */
 @media (max-width: 1100px) and (min-width: 761px) {
-  :root { --side: 28vw; --fs-body: clamp(15px, 2.1vw, 24px); --fs-nav: clamp(14px, 1.8vw, 21px); --fs-cap: clamp(13px, 1.7vw, 20px); --right: 9vw; }
+  :root { --side: 29vw; --fs-body: clamp(15px, 2.1vw, 24px); --fs-nav: clamp(14px, 1.8vw, 21px); --fs-cap: clamp(13px, 1.7vw, 20px); --right: 10.5vw; }
   .logo { font-size: 5.2vw; }
   .page-title { font-size: 7vw; }
   .corner-photo { width: 5.4vw; right: 2.4vw; }
