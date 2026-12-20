@@ -27,7 +27,7 @@ const PROJECTS = [
   { slug: 'bodegon', title: "Bodegón", cat: 'fotografia', home: true, desc: "Esta fotografía muestra un bodegón con objetos cotidianos y que no tienen nada que ver entre ellos. Son objetos casuales, incluso inútiles o residuales. Este bodegón muestra el desorden mental de alguien a través de los objetos que puedes ver tirados por su habitación.",
     gallery: [1], imgs: IMG('bodegon', [[1900,1267]]) },
   { slug: 'festival-cine', title: "Festival de Cine Independiente", cat: 'diseno', home: true, desc: "Realicé un branding para un festival de cine en Madrid, basándome en un módulo flexible basado en 4 CDs situados juntos, como una retícula. La información está enmarcada en rectángulos como si estuviese subrayada, inspirado en los carteles que muestran los géneros de películas en los videoclubs.",
-    gallery: [1, 2, 1], imgs: IMG('festival-cine', [[1900,1425],[1900,1425],[1900,1267],[1900,1425]]) },
+    gallery: [2, 2], imgs: IMG('festival-cine', [[1900,1425],[1900,1425],[1900,1267],[1900,1425]]) },
   { slug: 'flexible-visual-system', title: "Flexible Visual System", cat: 'diseno', home: false, desc: "Creación de carteles con un Flexible Visual System basado en retículas que crean cruces católicas.",
     gallery: [1, 2], imgs: IMG('flexible-visual-system', [[1900,1425],[1900,1267],[1900,1267]]) },
   { slug: 'infografia', title: "Infografía", cat: 'diseno', home: true, desc: "Realicé una lámina infográfica de una enciclopedia de los Smiskis, simulando una ficha técnica.",
