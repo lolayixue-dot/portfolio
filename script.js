@@ -127,7 +127,8 @@
     view.style.paddingTop = '';
     if (!matchMedia('(min-width: 761px)').matches || !a || !a.offsetParent) return;
     const cur = parseFloat(getComputedStyle(view).paddingTop);
-    view.style.paddingTop = (cur + baselineOf(a) - baselineOf(t)) + 'px';
+    const rel = baselineOf(t) - view.getBoundingClientRect().top;   // relativo a la vista: no depende del scroll ni de la animación de entrada
+    view.style.paddingTop = Math.max(0, cur + baselineOf(a) - rel) + 'px';
   }
   const syncAll = () => { syncGridTop(); alignTitle(); };
   addEventListener('resize', syncAll);
