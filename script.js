@@ -202,6 +202,15 @@
       </div>`;
     alignTitle(); return null;
   }
+  // Footer común a todas las páginas interiores
+  (function () {
+    const f = document.getElementById('site-footer'); if (!f) return;
+    const em = CONTACT.email, ig = CONTACT.instagram;
+    f.innerHTML = `<span>© 2026 Lola Yixué</span>
+      ${ig ? `<a href="${esc(ig)}" target="_blank" rel="noopener noreferrer">Instagram</a>` : ''}
+      ${em ? `<a href="mailto:${esc(em)}">${esc(em)}</a>` : ''}`;
+  })();
+
   function contactView() {
     view.className = 'has-title'; view.style.paddingTop = '';
     const em = CONTACT.email, ig = CONTACT.instagram;
