@@ -133,7 +133,7 @@ body.is-site #site { display: block; }
 #main::-webkit-scrollbar { display: none; width: 0; height: 0; }
 #view { padding: 14vh 0 6vh; transition: opacity .28s ease, transform .28s var(--ease); }
 #view.is-leaving { opacity: 0; transform: translateY(10px); }
-#view.has-title { padding-top: 9.5vh; }
+#view.has-title { padding-top: var(--grid-top, 14vh); }
 /* Vistas con miniaturas: la cuadrícula empieza a la altura de «Fotografía» */
 #view.is-list { padding-top: var(--grid-top, 14vh); }
 
