@@ -338,14 +338,16 @@ html.modal-open, html.modal-open body { overflow: hidden; }
 /* Landing (escritorio y tablet): reparto de stickers del lado izquierdo para llenar el hueco entre el borde y la foto.
    En móvil se conservan las posiciones originales. */
 @media (min-width: 761px) {
-  #decos-landing .deco:nth-child(4)  { --x: 20% !important; --y: 38% !important; }   /* estrella plata */
-  #decos-landing .deco:nth-child(6)  { --x: 8% !important;  --y: 49% !important; }   /* flor verde */
-  #decos-landing .deco:nth-child(8)  { --x: 18% !important; --y: 71% !important; }   /* bola 8 */
+  #decos-landing .deco:nth-child(1)  { --x: 9.4% !important;  --y: 23.6% !important; }   /* ojo */
+  #decos-landing .deco:nth-child(4)  { --x: 20.8% !important; --y: 45% !important; }     /* estrella plata */
+  #decos-landing .deco:nth-child(6)  { --x: 8.3% !important;  --y: 62% !important; }     /* flor verde */
+  #decos-landing .deco:nth-child(8)  { --x: 19.3% !important; --y: 81% !important; }     /* bola 8 */
 }
 @media (min-width: 761px) and (max-width: 1100px) {   /* tablet: la foto empieza más a la izquierda, los stickers se quedan en el margen */
-  #decos-landing .deco:nth-child(4) { --x: 11% !important; --y: 38% !important; }
-  #decos-landing .deco:nth-child(6) { --x: 6% !important;  --y: 52% !important; }
-  #decos-landing .deco:nth-child(8) { --x: 11% !important; --y: 74% !important; }
+  #decos-landing .deco:nth-child(1) { --x: 9.4% !important; --y: 23.6% !important; }
+  #decos-landing .deco:nth-child(4) { --x: 11% !important; --y: 45% !important; }
+  #decos-landing .deco:nth-child(6) { --x: 6% !important;  --y: 62% !important; }
+  #decos-landing .deco:nth-child(8) { --x: 11% !important; --y: 81% !important; }
 }
 @media (min-width: 761px) and (max-width: 1100px) { #decos-landing .deco:nth-child(9) { --x: 90% !important; --y: 60% !important; } }   /* estrella naranja: fuera del texto */
 @media (max-width: 760px) {   /* móvil: dos stickers que tocaban la foto pasan al margen derecho */
