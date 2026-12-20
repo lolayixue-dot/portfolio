@@ -82,8 +82,8 @@ body.is-site #site { display: block; }
   font-size: min(9.5vw, 21vh); animation: drop-in 1s var(--ease) .15s both;
 }
 .l-group {   /* foto + enlaces forman una sola composición: la separación es fija y no depende del tamaño de la ventana */
-  position: absolute; left: 50%; top: 31.5vh; height: 61vh; transform: translateX(-50%);
-  display: flex; align-items: flex-start; gap: clamp(11px, 1.1vw, 23px);
+  position: absolute; left: calc(50% + 2.5vw); top: 31.5vh; height: 61vh; transform: translateX(-50%);
+  display: flex; align-items: flex-start; gap: clamp(24px, 5vw, 96px);
 }
 .l-photo { height: min(100%, 38.2vw); width: auto; align-self: center; flex: none; animation: photo-in 1.1s var(--ease) .55s both; }   /* 38.2vw = 30vw de ancho máx. con la proporción real: la foto nunca se deforma */
 .l-links { margin-top: 5.5vh; height: 43vh; display: flex; flex-direction: column; justify-content: space-between; }
