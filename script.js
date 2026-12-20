@@ -116,10 +116,24 @@
     const a = $('.nav a'); if (!a || !a.offsetParent) return;
     document.documentElement.style.setProperty('--grid-top', (a.offsetTop + parseFloat(getComputedStyle(a).fontSize) * .5) + 'px');
   }
-  addEventListener('resize', syncGridTop);
-  if (document.fonts && document.fonts.ready) document.fonts.ready.then(syncGridTop);
+  /* Páginas de trabajo: la línea base del título (p. ej. «Branding») queda en la misma línea que «Fotografía» del menú */
+  function baselineOf(el) {
+    const pr = document.createElement('span'); pr.style.cssText = 'display:inline-block;width:0;height:0;vertical-align:baseline';
+    el.append(pr); const y = pr.getBoundingClientRect().bottom; pr.remove(); return y;
+  }
+  function alignTitle() {
+    const t = $('#view.is-work .page-title'), a = $('.nav a');
+    if (!t) return;
+    view.style.paddingTop = '';
+    if (!matchMedia('(min-width: 761px)').matches || !a || !a.offsetParent) return;
+    const cur = parseFloat(getComputedStyle(view).paddingTop);
+    view.style.paddingTop = (cur + baselineOf(a) - baselineOf(t)) + 'px';
+  }
+  const syncAll = () => { syncGridTop(); alignTitle(); };
+  addEventListener('resize', syncAll);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(syncAll);
   function listView(list, emptyMsg) {
-    view.className = 'is-list'; syncGridTop();
+    view.className = 'is-list'; view.style.paddingTop = ''; syncGridTop();
     view.innerHTML = list.length ? '<div id="grid"></div>' : `<p class="empty">${emptyMsg}</p>`;
     if (!list.length) return null;
     const draw = () => {
@@ -133,7 +147,7 @@
     return `<figure style="flex:${(m.w / m.h).toFixed(4)} 1 0"><img class="reveal" data-i="${i}" src="${m.src}" width="${m.w}" height="${m.h}" alt="${esc(alt)}" loading="lazy" decoding="async"></figure>`;
   }
   function projectView(p) {
-    view.className = 'has-title';
+    view.className = 'has-title is-work'; view.style.paddingTop = '';
     const lead = p.desc ? `<div class="lead">${String(p.desc).split(/\n\n/).map(t => `<p>${esc(t)}</p>`).join('')}</div>`
       : '<p class="lead pending" title="Texto pendiente de aprobación">Descripción pendiente.</p>';
     view.innerHTML = `<article class="project"><h1 class="page-title hand">${esc(p.title)}</h1>${lead}<div class="gallery" id="gallery"></div><a class="back" href="#/${catOf(p)}">Volver a ${CATS[catOf(p)]}</a></article>`;
@@ -153,10 +167,10 @@
       if (p.videos) g.insertAdjacentHTML('beforeend', `<div class="row">${p.videos.map(v => `<figure style="flex:.8 1 0"><video src="${v}" muted loop playsinline preload="metadata" aria-label="${esc(p.title)}"></video></figure>`).join('')}</div>`);
       revealImages(); autoplayVideos();
     };
-    viewKind = 'project'; current = p; draw(); return draw;
+    viewKind = 'project'; current = p; draw(); alignTitle(); return draw;
   }
   function aboutView() {
-    view.className = 'has-title';
+    view.className = 'has-title'; view.style.paddingTop = '';
     view.innerHTML = `<h1 class="page-title hand">Sobre mí</h1>
       <p class="lead">Ilustradora y diseñadora afincada en Madrid, enfocada en la creación de universos visuales originales con una fuerte influencia de cultura pop. Me gusta trabajar desde la idea, dar forma a conceptos potentes y convertirlos en piezas visuales con personalidad, sentido del humor y estilo propio.</p>
       <div class="about-stage">
@@ -169,14 +183,14 @@
     return null;
   }
   function contactView() {
-    view.className = 'has-title';
+    view.className = 'has-title'; view.style.paddingTop = '';
     const em = CONTACT.email, ig = CONTACT.instagram;
     view.innerHTML = `<h1 class="page-title hand">Contacto</h1>
-      <p class="lead" title="Texto provisional pendiente de aprobación">¿Tienes un proyecto en mente o quieres saludar? Escríbeme.</p>
+      <p class="lead">No dudes en ponerte en contacto conmigo! Valgo tanto para un roto como para un descosido.</p>
       <ul class="contact-list">
         <li>${em ? `<a href="mailto:${esc(em)}">${esc(em)}</a>` : '<span class="pending">[tu correo electrónico]</span>'}</li>
         <li>${ig ? `<a href="${esc(ig)}" target="_blank" rel="noopener noreferrer">Instagram</a>` : '<span class="pending">[enlace a tu Instagram]</span>'}</li>
-        <li><button type="button" class="link-btn" data-open-contact>Enviar un mensaje</button></li>
+        <li><button type="button" class="btn-fill" data-open-contact>Enviar un mensaje</button></li>
       </ul>`;
     return null;
   }
@@ -246,7 +260,7 @@
   $('.modal-x', cm).addEventListener('click', closeContact);
   cm.addEventListener('mousedown', e => { if (e.target === cm) closeContact(); });
   document.addEventListener('click', e => {
-    const t = e.target.closest('a[href="#/contacto"], [data-open-contact]');
+    const t = e.target.closest('[data-open-contact]');
     if (t) openContact(t);
   });
   addEventListener('keydown', e => {

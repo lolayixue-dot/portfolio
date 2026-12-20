@@ -18,7 +18,6 @@
   --fs-cap: clamp(13px, 1.22vw, 25px);    /* Helvetica: títulos de miniaturas */
   --radius: clamp(12px, 1vw, 20px);
   --gap: clamp(8px, 1.02vw, 20px);         /* hueco horizontal entre miniaturas */
-  --logo-fs: 4.23vw;   /* mismo cuerpo que el logo: el guion superior lo usa */
   --row-gap: calc(var(--gap) * 1.6);       /* hueco vertical entre miniaturas (mosaicos) */
   --ease: cubic-bezier(.2, .8, .2, 1);
   --hand: 'Quiet Attempt', 'Brush Script MT', cursive;
@@ -83,8 +82,8 @@ body.is-site #site { display: block; }
   font-size: min(9.5vw, 21vh); animation: drop-in 1s var(--ease) .15s both;
 }
 .l-group {   /* foto + enlaces forman una sola composición: la separación es fija y no depende del tamaño de la ventana */
-  position: absolute; left: 50%; width: max-content; top: 31.5vh; height: 61vh; transform: translateX(-50%);
-  display: flex; align-items: flex-start; gap: clamp(24px, 5.5vw, 104px);
+  position: absolute; left: 50%; width: calc(min(9.5vw, 21vh) * 4.27); min-width: max-content; justify-content: space-between;   /* ancho = ancho del título: la foto empieza donde la «L» y los enlaces acaban donde la «é» */ top: 31.5vh; height: 61vh; transform: translateX(-50%);
+  display: flex; align-items: flex-start; gap: clamp(24px, 5vw, 96px);
 }
 .l-photo { height: min(100%, 38.2vw); width: auto; align-self: center; flex: none; animation: photo-in 1.1s var(--ease) .55s both; }   /* 38.2vw = 30vw de ancho máx. con la proporción real: la foto nunca se deforma */
 .l-links { margin-top: 5.5vh; height: 43vh; display: flex; flex-direction: column; justify-content: space-between; }
@@ -135,10 +134,8 @@ body.is-site #site { display: block; }
 #view { padding: 14vh 0 6vh; transition: opacity .28s ease, transform .28s var(--ease); }
 #view.is-leaving { opacity: 0; transform: translateY(10px); }
 #view.has-title { padding-top: 9.5vh; }
-/* Vistas con miniaturas: la cuadrícula empieza a la altura de «Fotografía» y un guion caligráfico queda a la altura del logo */
+/* Vistas con miniaturas: la cuadrícula empieza a la altura de «Fotografía» */
 #view.is-list { padding-top: var(--grid-top, 14vh); }
-#view.is-list::before { content: '—'; position: absolute; left: 0; right: 0; top: calc(5vh - var(--logo-fs) * .065); -webkit-text-stroke: .018em currentColor; text-align: center; pointer-events: none;
-  font-family: 'Quiet Attempt', cursive; font-size: var(--logo-fs); line-height: 1; color: var(--ink); }
 
 .site-in .sidebar { animation: side-in .9s var(--ease) both; }
 .site-in .corner-photo { animation: drop-in .9s var(--ease) .5s both; }
@@ -198,8 +195,8 @@ body.is-site #site { display: block; }
 /* ============ CONTACTO ============ */
 .contact-list { list-style: none; margin: 2.2em 0 0; padding: 0; display: flex; flex-direction: column; gap: .8em; }
 .contact-list a { position: relative; }
-.contact-list a, .link-btn { background: none; border: 0; padding: 0; font: inherit; color: inherit; cursor: pointer; text-align: left; }
-.contact-list a:hover, .link-btn:hover, .link-btn:focus-visible { text-decoration: underline; text-underline-offset: .2em; }
+.contact-list a { background: none; border: 0; padding: 0; font: inherit; color: inherit; cursor: pointer; text-align: left; }
+.contact-list a:hover { text-decoration: underline; text-underline-offset: .2em; }
 .contact-list a[target="_blank"]::after { content: ' ↗'; font-size: .8em; opacity: .6; display: inline-block; transition: transform .3s var(--ease); }
 .contact-list a[target="_blank"]:hover::after { transform: translate(2px, -2px); }
 .contact-list .pending { opacity: .45; }
@@ -207,11 +204,11 @@ body.is-site #site { display: block; }
 /* ============ TABLET ============ */
 @media (max-width: 1100px) and (min-width: 761px) {
   :root { --side: 28vw; --fs-body: clamp(15px, 2.1vw, 24px); --fs-nav: clamp(14px, 1.8vw, 21px); --fs-cap: clamp(13px, 1.7vw, 20px); --right: 9vw; }
-  :root { --logo-fs: 5.2vw; }
   .logo { font-size: 5.2vw; }
   .page-title { font-size: 7vw; }
   .corner-photo { width: 5.4vw; right: 2.4vw; }
   .l-logo { font-size: min(11vw, 18vh); } .l-links a { font-size: min(3.5vw, 5vh); }
+  .l-group { width: calc(min(11vw, 18vh) * 4.27); }
   .l-photo { height: min(100%, 48.4vw); }
   .hide-t { display: none; }
 }
@@ -252,7 +249,6 @@ body.is-site #site { display: block; }
   #view { padding: 84px 0 90px; }
   #view.has-title { padding-top: 84px; }
   #view.is-list { padding-top: 84px; }
-  #view.is-list::before { content: none; }
   .page-title { font-size: 17vw; }
   .masonry .mcol { gap: var(--gap); }
   .project { max-width: none; }
@@ -338,3 +334,28 @@ body.is-leaving-site #site { opacity: 0; transition: opacity .3s ease; }
 @keyframes cm-wiggle { 0%, 100% { rotate: -6deg; } 50% { rotate: 7deg; } }
 html.modal-open #main, html.modal-open .landing { overflow: hidden; }
 html.modal-open, html.modal-open body { overflow: hidden; }
+
+/* Landing (escritorio y tablet): reparto de stickers del lado izquierdo para llenar el hueco entre el borde y la foto.
+   En móvil se conservan las posiciones originales. */
+@media (min-width: 761px) {
+  #decos-landing .deco:nth-child(4)  { --x: 20% !important; --y: 38% !important; }   /* estrella plata */
+  #decos-landing .deco:nth-child(6)  { --x: 8% !important;  --y: 49% !important; }   /* flor verde */
+  #decos-landing .deco:nth-child(8)  { --x: 18% !important; --y: 71% !important; }   /* bola 8 */
+}
+@media (min-width: 761px) and (max-width: 1100px) {   /* tablet: la foto empieza más a la izquierda, los stickers se quedan en el margen */
+  #decos-landing .deco:nth-child(4) { --x: 11% !important; --y: 38% !important; }
+  #decos-landing .deco:nth-child(6) { --x: 6% !important;  --y: 52% !important; }
+  #decos-landing .deco:nth-child(8) { --x: 11% !important; --y: 74% !important; }
+}
+@media (min-width: 761px) and (max-width: 1100px) { #decos-landing .deco:nth-child(9) { --x: 90% !important; --y: 60% !important; } }   /* estrella naranja: fuera del texto */
+@media (max-width: 760px) {   /* móvil: dos stickers que tocaban la foto pasan al margen derecho */
+  #decos-landing .deco:nth-child(5) { --x: 91% !important; --y: 33% !important; }
+  #decos-landing .deco:nth-child(9) { --x: 90% !important; --y: 58% !important; }
+}
+
+/* Botón «Enviar un mensaje» (Contacto): relleno granate, sencillo */
+.btn-fill { font: inherit; font-size: clamp(14px, 1.15vw, 22px); color: #fff; background: var(--ink); border: 1px solid var(--ink); border-radius: 999px;
+  padding: .75em 1.8em; cursor: pointer; transition: background .25s, color .25s, transform .3s var(--ease); }
+.btn-fill:hover, .btn-fill:focus-visible { background: #fff; color: var(--ink); transform: translateY(-2px); }
+.btn-fill:focus-visible { outline: 1.5px solid var(--ink); outline-offset: 3px; }
+.contact-list li:last-child { margin-top: .6em; }
