@@ -116,19 +116,22 @@
     const a = $('.nav a'); if (!a || !a.offsetParent) return;
     document.documentElement.style.setProperty('--grid-top', (a.offsetTop + parseFloat(getComputedStyle(a).fontSize) * .5) + 'px');
   }
-  /* Páginas de trabajo: la línea base del título (p. ej. «Branding») queda en la misma línea que «Fotografía» del menú */
+  /* Títulos de las páginas interiores (trabajos, Sobre mí, Contacto): la parte alta de las letras queda a la altura de «Fotografía» del menú */
   function baselineOf(el) {
     const pr = document.createElement('span'); pr.style.cssText = 'display:inline-block;width:0;height:0;vertical-align:baseline';
-    el.append(pr); const y = pr.getBoundingClientRect().bottom; pr.remove(); return y;
+    el.prepend(pr); const y = pr.getBoundingClientRect().bottom;   // al principio: en títulos de dos líneas cuenta la primera
+    pr.remove(); return y;
   }
   function alignTitle() {
-    const t = $('#view.is-work .page-title'), a = $('.nav a');
+    const t = $('#view.has-title .page-title'), a = $('.nav a');
     if (!t) return;
     view.style.paddingTop = '';
     if (!matchMedia('(min-width: 761px)').matches || !a || !a.offsetParent) return;
     const cur = parseFloat(getComputedStyle(view).paddingTop);
     const rel = baselineOf(t) - view.getBoundingClientRect().top;   // relativo a la vista: no depende del scroll ni de la animación de entrada
-    view.style.paddingTop = Math.max(0, cur + baselineOf(a) - rel) + 'px';
+    // la parte alta de las letras del título (≈ .87 em sobre su línea base) queda a la altura de la parte alta de «Fotografía» (≈ .72 em sobre la suya)
+    const target = baselineOf(a) - .72 * parseFloat(getComputedStyle(a).fontSize) + .87 * parseFloat(getComputedStyle(t).fontSize);
+    view.style.paddingTop = Math.max(0, cur + target - rel) + 'px';
   }
   const syncAll = () => { syncGridTop(); alignTitle(); };
   addEventListener('resize', syncAll);
@@ -190,7 +193,7 @@
         <img class="o-camara" src="assets/sobre-mi/camara.jpg" alt="">
         <img class="o-lapiz" src="assets/sobre-mi/lapiz.jpg" alt="">
       </div>`;
-    return null;
+    alignTitle(); return null;
   }
   function contactView() {
     view.className = 'has-title'; view.style.paddingTop = '';
@@ -202,7 +205,7 @@
         <li>${ig ? `<a href="${esc(ig)}" target="_blank" rel="noopener noreferrer">Instagram</a>` : '<span class="pending">[enlace a tu Instagram]</span>'}</li>
         <li><button type="button" class="btn-fill" data-open-contact>Enviar un mensaje</button></li>
       </ul>`;
-    return null;
+    alignTitle(); return null;
   }
 
   /* ---------- Imágenes: aparición progresiva ---------- */
