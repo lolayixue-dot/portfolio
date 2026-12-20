@@ -374,3 +374,45 @@ html.modal-open, html.modal-open body { overflow: hidden; }
   .cm-send:hover:not(:focus-visible) { background: #fff; color: var(--ink); }
   .btn-fill:hover:not(:focus-visible) { background: var(--ink); color: #fff; transform: none; }
 }
+
+/* ============ STICKERS ARRASTRABLES (landing y Sobre mí) ============ */
+#decos-landing .deco, body:has(.about-stage) #decos-site .deco, .about-stage img { pointer-events: auto; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-user-drag: none; }
+#decos-landing .deco, body:has(.about-stage) #decos-site .deco, .about-stage img { cursor: grab; }
+.deco.dragging, .about-stage img.dragging { cursor: grabbing; z-index: 30; }
+.deco img, .about-stage img { -webkit-touch-callout: none; }
+.deco img { transition: scale .25s var(--ease); }
+.about-stage img { transition: scale .25s var(--ease); }
+.deco.dragging img, .about-stage img.dragging { scale: 1.12; }
+#decos-landing .deco.dragging { z-index: 3; }
+.about-stage img.dragging { position: absolute; z-index: 5; }
+
+/* ============ ANTERIOR / SIGUIENTE ============ */
+.pn { display: flex; justify-content: space-between; align-items: flex-start; gap: 2vw; margin-top: 6vh; }
+.pn .back { margin-top: 0; max-width: 46%; }
+.pn .pn-next { text-align: right; }
+.pn + .back { margin-top: 3vh; }
+
+/* ============ ETIQUETA Y ZOOM EN MINIATURAS ============ */
+.media img { transition: transform .7s var(--ease), opacity .22s ease-out; }
+.media .tag { position: absolute; z-index: 5; left: 8px; bottom: 8px; padding: .2em .65em .25em; border-radius: 999px; background: rgba(255, 255, 255, .88); color: var(--ink);
+  font-size: calc(var(--fs-cap) * .72); line-height: 1.2; letter-spacing: .02em; opacity: 0; transform: translateY(4px); transition: opacity .3s ease, transform .35s var(--ease); pointer-events: none; }
+.card:hover .media img.on, .card:focus-visible .media img.on { transform: scale(1.04); }
+.card:hover .tag, .card:focus-visible .tag { opacity: 1; transform: none; }
+
+/* ============ COPIAR CORREO ============ */
+.contact-list li { position: relative; }
+.copied { margin-left: .8em; padding: .15em .7em; border-radius: 999px; background: var(--ink); color: #fff; font-size: .85em; opacity: 0; transition: opacity .25s ease; pointer-events: none; white-space: nowrap; }
+.copied.show { opacity: 1; }
+.contact-list a[data-copy] { cursor: copy; }
+
+/* ============ CONTADOR DEL LIGHTBOX ============ */
+.lb-count { position: absolute; top: 2.2vh; left: 2.2vw; height: 48px; display: flex; align-items: center; color: rgba(255, 255, 255, .8); font-size: 15px; letter-spacing: .06em; font-variant-numeric: tabular-nums; pointer-events: none; z-index: 2; }
+.lightbox.single .lb-count { display: none; }
+@media (max-width: 760px) { .lb-count { top: 8px; left: 14px; } .pn { flex-direction: column; gap: 1.2em; } .pn .back { max-width: 100%; } .pn .pn-next { text-align: left; } }
+
+/* sin hover táctil ni movimiento reducido */
+@media (max-width: 1100px), (hover: none), (pointer: coarse) {
+  .card:hover:not(:focus-visible) .media img.on { transform: none; }
+  .card:hover:not(:focus-visible) .tag { opacity: 0; transform: translateY(4px); }
+}
+@media (prefers-reduced-motion: reduce) { .card:hover .media img.on, .card:focus-visible .media img.on { transform: none !important; } .deco.dragging img, .about-stage img.dragging { scale: 1; } }

@@ -100,7 +100,7 @@
     const imgs = list.map((m, k) => k === 0
       ? `<img class="on" src="${m.src}" width="${m.w}" height="${m.h}" alt="${esc(p.title)}" decoding="async">`
       : `<img data-src="${m.src}" alt="" decoding="async">`).join('');
-    return `<a class="card" href="#/proyecto/${p.slug}" style="--i:${i}" aria-label="${esc(p.title)}"><div class="media" style="aspect-ratio:${c.w}/${c.h}">${imgs}</div><span class="cap">${esc(p.title)}</span></a>`;
+    return `<a class="card" href="#/proyecto/${p.slug}" style="--i:${i}" aria-label="${esc(p.title)}"><div class="media" style="aspect-ratio:${c.w}/${c.h}">${imgs}<span class="tag" aria-hidden="true">${esc(CATS[catOf(p)])}</span></div><span class="cap">${esc(p.title)}</span></a>`;
   }
   function masonry(host, items, cols, extra) {
     host.innerHTML = ''; host.className = 'masonry';
@@ -147,11 +147,20 @@
   function figure(m, alt, i) {
     return `<figure style="flex:${(m.w / m.h).toFixed(4)} 1 0"><img class="reveal" data-i="${i}" src="${m.src}" width="${m.w}" height="${m.h}" alt="${esc(alt)}" loading="lazy" decoding="async"></figure>`;
   }
+  /* Anterior / siguiente dentro de la misma categoría (en el mismo orden que la cuadrícula) */
+  function pnHTML(p) {
+    const c = catOf(p), order = (CAT_ORDER[c] ? CAT_ORDER[c].map(byslug) : PROJECTS.filter(q => inCat(q, c))).filter(Boolean);
+    const k = order.indexOf(p); if (k < 0) return '';
+    const pv = order[k - 1], nx = order[k + 1]; if (!pv && !nx) return '';
+    return `<nav class="pn" aria-label="Más proyectos de ${esc(CATS[c])}">` +
+      (pv ? `<a class="back pn-prev" href="#/proyecto/${pv.slug}" rel="prev">← Anterior: ${esc(pv.title)}</a>` : '<span></span>') +
+      (nx ? `<a class="back pn-next" href="#/proyecto/${nx.slug}" rel="next">Siguiente: ${esc(nx.title)} →</a>` : '<span></span>') + '</nav>';
+  }
   function projectView(p) {
     view.className = 'has-title is-work'; view.style.paddingTop = '';
     const lead = p.desc ? `<div class="lead">${String(p.desc).split(/\n\n/).map(t => `<p>${esc(t)}</p>`).join('')}</div>`
       : '<p class="lead pending" title="Texto pendiente de aprobación">Descripción pendiente.</p>';
-    view.innerHTML = `<article class="project"><h1 class="page-title hand">${esc(p.title)}</h1>${lead}<div class="gallery" id="gallery"></div><a class="back" href="#/${catOf(p)}">Volver a ${CATS[catOf(p)]}</a></article>`;
+    view.innerHTML = `<article class="project"><h1 class="page-title hand">${esc(p.title)}</h1>${lead}<div class="gallery" id="gallery"></div>${pnHTML(p)}<a class="back" href="#/${catOf(p)}">Volver a ${CATS[catOf(p)]}</a></article>`;
     const draw = () => {
       lastCols = galCols();
       const g = $('#gallery');
@@ -189,7 +198,7 @@
     view.innerHTML = `<h1 class="page-title hand">Contacto</h1>
       <p class="lead">No dudes en ponerte en contacto conmigo! Valgo tanto para un roto como para un descosido.</p>
       <ul class="contact-list">
-        <li>${em ? `<a href="mailto:${esc(em)}">${esc(em)}</a>` : '<span class="pending">[tu correo electrónico]</span>'}</li>
+        <li>${em ? `<a href="mailto:${esc(em)}" data-copy="${esc(em)}" title="Clic para copiar">${esc(em)}</a><span class="copied" role="status" aria-live="polite"></span>` : '<span class="pending">[tu correo electrónico]</span>'}</li>
         <li>${ig ? `<a href="${esc(ig)}" target="_blank" rel="noopener noreferrer">Instagram</a>` : '<span class="pending">[enlace a tu Instagram]</span>'}</li>
         <li><button type="button" class="btn-fill" data-open-contact>Enviar un mensaje</button></li>
       </ul>`;
@@ -273,13 +282,70 @@
     }
   });
 
+  /* ---------- Copiar el correo ---------- */
+  let copiedT;
+  view.addEventListener('click', async e => {
+    const a = e.target.closest('a[data-copy]'); if (!a) return;
+    const txt = a.dataset.copy, note = a.nextElementSibling;
+    let ok = false;
+    try { await navigator.clipboard.writeText(txt); ok = true; } catch (_) {
+      try { const t = document.createElement('textarea'); t.value = txt; t.style.cssText = 'position:fixed;opacity:0'; document.body.append(t); t.select(); ok = document.execCommand('copy'); t.remove(); } catch (__) {}
+    }
+    if (!ok) return;               // sin permiso del navegador: se abre el cliente de correo como antes
+    e.preventDefault();
+    if (note) { note.textContent = '¡Copiado!'; note.classList.add('show'); clearTimeout(copiedT); copiedT = setTimeout(() => { note.classList.remove('show'); setTimeout(() => { note.textContent = ''; }, 300); }, 1700); }
+  });
+
+  /* ---------- Stickers arrastrables (landing y Sobre mí) ---------- */
+  (function () {
+    const SEL = '.deco, .about-stage img', THRESH = 6;
+    let d = null, justDragged = false;
+    addEventListener('pointerdown', e => {
+      if (e.button > 0) return;
+      const el = e.target.closest && e.target.closest(SEL); if (!el || lb.hidden === false || !cm.hidden) return;
+      const isDeco = el.classList.contains('deco'), host = el.parentElement.getBoundingClientRect();
+      const cs = getComputedStyle(el);
+      d = { el, isDeco, id: e.pointerId, x0: e.clientX, y0: e.clientY, moved: false, host,
+            px: isDeco ? parseFloat(cs.getPropertyValue('--x')) : 0, py: isDeco ? parseFloat(cs.getPropertyValue('--y')) : 0,
+            tx: 0, ty: 0 };
+      if (!isDeco) { const t = (el.style.translate || '0px 0px').split(' '); d.tx = parseFloat(t[0]) || 0; d.ty = parseFloat(t[1]) || 0; }
+    });
+    addEventListener('pointermove', e => {
+      if (!d || e.pointerId !== d.id) return;
+      const dx = e.clientX - d.x0, dy = e.clientY - d.y0;
+      if (!d.moved) {
+        if (Math.hypot(dx, dy) < THRESH) return;
+        d.moved = true; d.el.classList.add('dragging'); try { d.el.setPointerCapture(d.id); } catch (_) {}
+      }
+      e.preventDefault();
+      if (d.isDeco) {
+        const x = Math.min(100, Math.max(0, d.px + dx / d.host.width * 100)), y = Math.min(100, Math.max(0, d.py + dy / d.host.height * 100));
+        d.el.style.setProperty('--x', x.toFixed(2) + '%', 'important'); d.el.style.setProperty('--y', y.toFixed(2) + '%', 'important');
+      } else d.el.style.translate = `${(d.tx + dx).toFixed(1)}px ${(d.ty + dy).toFixed(1)}px`;
+    }, { passive: false });
+    const end = e => {
+      if (!d || e.pointerId !== d.id) return;
+      const { el, moved } = d; d = null; el.classList.remove('dragging');
+      if (moved) { justDragged = true; setTimeout(() => { justDragged = false; }, 0); return; }
+      if (e.type !== 'pointerup') return;
+      // un simple toque no se queda con el clic: se lo pasamos al enlace o botón que haya debajo
+      const under = document.elementsFromPoint(e.clientX, e.clientY).find(n => !n.closest(SEL) && n.closest('a, button'));
+      if (under) under.closest('a, button').click();
+    };
+    addEventListener('pointerup', end); addEventListener('pointercancel', end);
+    addEventListener('click', e => { if (justDragged) { e.stopPropagation(); e.preventDefault(); } }, true);
+    addEventListener('dragstart', e => { if (e.target.closest && e.target.closest(SEL)) e.preventDefault(); });
+  })();
+
   /* ---------- Lightbox ---------- */
   const lb = $('#lightbox'), lbImg = $('.lb-img', lb), lbClose = $('.lb-close', lb);
+  const lbCount = document.createElement('span'); lbCount.className = 'lb-count'; lbCount.setAttribute('aria-live', 'polite'); lb.append(lbCount);
   let lbList = [], lbIdx = 0, lbFrom = null;
   const lbOpen = () => !lb.hidden;
   function lbShow(i) {
     lbIdx = (i + lbList.length) % lbList.length;
     lbImg.src = lbList[lbIdx].src; lbImg.alt = lbList[lbIdx].alt || '';
+    lbCount.textContent = lbList.length > 1 ? `${lbIdx + 1} / ${lbList.length}` : '';
     [lbIdx - 1, lbIdx + 1].forEach(k => { const n = lbList[(k + lbList.length) % lbList.length]; if (n) new Image().src = n.src; });   // precarga vecinas
   }
   function openLightbox(list, i, from) {
