@@ -100,7 +100,7 @@
     const imgs = list.map((m, k) => k === 0
       ? `<img class="on" src="${m.src}" width="${m.w}" height="${m.h}" alt="${esc(p.title)}" decoding="async">`
       : `<img data-src="${m.src}" alt="" decoding="async">`).join('');
-    return `<a class="card" href="#/proyecto/${p.slug}" style="--i:${i}" aria-label="${esc(p.title)}"><div class="media" style="aspect-ratio:${c.w}/${c.h}">${imgs}<span class="tag" aria-hidden="true">${esc(CATS[catOf(p)])}</span></div><span class="cap">${esc(p.title)}</span></a>`;
+    return `<a class="card" href="#/proyecto/${p.slug}" style="--i:${i}" aria-label="${esc(p.title)}"><div class="media" style="aspect-ratio:${c.w}/${c.h}">${imgs}<span class="tag" aria-hidden="true">${esc(p.title)}</span></div><span class="cap">${esc(p.title)}</span></a>`;
   }
   function masonry(host, items, cols, extra) {
     host.innerHTML = ''; host.className = 'masonry';

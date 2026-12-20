@@ -397,8 +397,8 @@ html.modal-open, html.modal-open body { overflow: hidden; }
 /* ============ ETIQUETA Y ZOOM EN MINIATURAS ============ */
 .media img { transition: transform .55s cubic-bezier(.2, .8, .2, 1), opacity .22s ease-out; will-change: transform; }
 .media::after { content: ''; position: absolute; inset: 0; z-index: 4; background: rgba(70, 22, 36, .24); opacity: 0; transition: opacity .45s ease; pointer-events: none; }
-.media .tag { position: absolute; z-index: 5; left: 50%; top: 50%; translate: -50% -50%; max-width: 86%; padding: .3em .95em .35em; border-radius: 999px; background: rgba(255, 255, 255, .92); color: var(--ink);
-  font-size: calc(var(--fs-cap) * .85); line-height: 1.2; letter-spacing: .02em; white-space: nowrap; opacity: 0; transform: scale(.92); transition: opacity .35s ease, transform .5s cubic-bezier(.2, .8, .2, 1); pointer-events: none; }
+.media .tag { position: absolute; z-index: 5; left: 50%; top: 50%; translate: -50% -50%; max-width: 84%; padding: .35em 1em .4em; border-radius: 18px; text-align: center; background: rgba(255, 255, 255, .92); color: var(--ink);
+  font-size: calc(var(--fs-cap) * .85); line-height: 1.2; letter-spacing: .02em; white-space: normal; text-wrap: balance; opacity: 0; transform: scale(.92); transition: opacity .35s ease, transform .5s cubic-bezier(.2, .8, .2, 1); pointer-events: none; }
 /* zoom en TODAS las imágenes de la tarjeta (no solo en la visible): así el fundido entre fotos no «salta» de escala */
 .card:hover .media img, .card:focus-visible .media img { transform: scale(1.04); }
 .card:hover .media::after, .card:focus-visible .media::after { opacity: 1; }
