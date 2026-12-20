@@ -179,7 +179,8 @@ body.is-site #site { display: block; }
 /* ============ SOBRE MÍ ============ */
 .about-stage { position: relative; width: 100%; aspect-ratio: 1080 / 480; margin-top: 4vh; }
 .about-stage img { position: absolute; height: auto; mix-blend-mode: multiply; }
-.about-stage .head { mix-blend-mode: normal; left: 31%; top: 19%; width: 29%; }
+.about-stage .head { --w: min(20%, 212px); mix-blend-mode: normal; width: var(--w); left: calc(45.5% - var(--w) / 2); top: 29%; image-rendering: auto;   /* nunca más grande que su archivo (212 px) */
+  transform-origin: 50% 85%; animation: o-tilt 5.8s ease-in-out -1.5s infinite; }
 .o-silla   { left: 7%;  top: 3%;  width: 16%; transform-origin: 50% 100%; animation: o-sway 5.3s ease-in-out infinite; }
 .o-portatil{ left: 74%; top: 3%;  width: 20%; transform-origin: 20% 90%;  animation: o-tilt 6.1s ease-in-out -2s infinite; }
 .o-camara  { left: 2%;  top: 66%; width: 21%; transform-origin: 50% 60%;  animation: o-cam 4.7s ease-in-out -1s infinite; }
@@ -249,7 +250,7 @@ body.is-site #site { display: block; }
   .project { max-width: none; }
   .row { flex-direction: column; } .row figure { flex: none !important; width: 100%; }
   .about-stage { aspect-ratio: 1 / 1.05; }
-  .about-stage .head { left: 28%; top: 35%; width: 44%; }
+  .about-stage .head { --w: 36%; top: 39%; }
   .o-silla { left: 2%; top: 2%; width: 28%; } .o-portatil { left: 66%; top: 2%; width: 32%; }
   .o-camara { left: 0%; top: 74%; width: 34%; } .o-lapiz { left: 66%; top: 76%; width: 28%; }
   .hide-m { display: none; }
