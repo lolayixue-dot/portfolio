@@ -434,3 +434,6 @@ html.modal-open, html.modal-open body { overflow: hidden; }
 .site-footer a::after { content: ''; position: absolute; left: 0; right: 0; bottom: -.1em; height: 1px; background: currentColor; transform: scaleX(0); transform-origin: left; transition: transform .4s var(--ease); }
 .site-footer a:hover::after, .site-footer a:focus-visible::after { transform: scaleX(1); }
 @media (max-width: 760px) { .site-footer { flex-direction: column; gap: .3em; margin-bottom: 2vh; } }
+
+/* Año y técnicas bajo la galería (Helvetica pequeña, como el footer) */
+.work-meta { margin: 1.1em 0 0; font-size: var(--fs-cap); line-height: 1.3; }
