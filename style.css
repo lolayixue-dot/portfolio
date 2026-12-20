@@ -133,7 +133,7 @@ body.is-site #site { display: block; }
 #main::-webkit-scrollbar { display: none; width: 0; height: 0; }
 #view { padding: 14vh 0 6vh; transition: opacity .28s ease, transform .28s var(--ease); }
 #view.is-leaving { opacity: 0; transform: translateY(10px); }
-#view.has-title { padding-top: var(--grid-top, 14vh); }
+#view.has-title { padding-top: 9.5vh; }
 /* Vistas con miniaturas: la cuadrícula empieza a la altura de «Fotografía» */
 #view.is-list { padding-top: var(--grid-top, 14vh); }
 
@@ -159,7 +159,7 @@ body.is-site #site { display: block; }
 .empty { font-size: var(--fs-body); line-height: 1.2; max-width: 22em; }
 
 /* ============ PÁGINA DE PROYECTO / TEXTOS ============ */
-.page-title { font-size: 5.27vw; margin: 6vh 0 .22em; }
+.page-title { font-size: 5.27vw; margin: 0 0 .22em; }
 .lead { font-size: var(--fs-body); line-height: 1.15; margin: 0 0 1.4em; max-width: 30em; }
 /* Un solo tamaño de Helvetica para todos los textos corridos (proyectos, Sobre mí, Contacto) */
 .lead, .contact-list { font-size: clamp(14px, 1.15vw, 22px); line-height: 1.35; }
@@ -359,3 +359,18 @@ html.modal-open, html.modal-open body { overflow: hidden; }
 .btn-fill:hover, .btn-fill:focus-visible { background: #fff; color: var(--ink); transform: translateY(-2px); }
 .btn-fill:focus-visible { outline: 1.5px solid var(--ink); outline-offset: 3px; }
 .contact-list li:last-child { margin-top: .6em; }
+
+/* ============ SIN :HOVER EN MÓVIL Y TABLET ============
+   En pantallas táctiles el :hover se queda «pegado» tras tocar. Aquí se anula; el foco de teclado (:focus-visible) y el estado activo del menú se conservan. */
+@media (max-width: 1100px), (hover: none), (pointer: coarse) {
+  .l-links a:hover:not(:focus-visible)::after, .l-corner:hover:not(:focus-visible)::after,
+  .back:hover:not(:focus-visible)::after, .card:hover:not(:focus-visible) .cap::after { transform: scaleX(0); }
+  .nav a:hover:not(.active):not(:focus-visible)::after { transform: scaleX(0); }
+  .corner-photo:hover { transform: none; }
+  .contact-list a:hover { text-decoration: none; }
+  .contact-list a[target="_blank"]:hover:not(:focus-visible)::after { transform: none; }
+  .lb-btn:hover:not(:focus-visible) { opacity: .8; background: transparent; }
+  .modal-x:hover:not(:focus-visible) svg { transform: none; }
+  .cm-send:hover:not(:focus-visible) { background: #fff; color: var(--ink); }
+  .btn-fill:hover:not(:focus-visible) { background: var(--ink); color: #fff; transform: none; }
+}
